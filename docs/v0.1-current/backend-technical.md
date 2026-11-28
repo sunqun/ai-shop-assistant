@@ -38,7 +38,7 @@ flowchart LR
 
 ## 2. 身份与授权
 
-- lib/auth/auth-server.ts 使用HMAC签名Cookie保存用户ID和到期时间；Cookie为HttpOnly、SameSite=Lax，生产环境启用Secure，有效期7天。
+- lib/auth/auth-server.ts 使用随机 sessionId Cookie，并在 user_sessions 中保存 token 哈希、用户和过期时间；Cookie为HttpOnly、SameSite=Lax，生产环境启用Secure，有效期7天。
 - 密码以随机盐+scrypt派生值保存，验证使用恒定时间比较；注册用户默认未授权。
 - 登录时显式同意或 POST /api/v1/me/authorization 的consent=true可设置 users.is_authorized；当前仅提供false到true，不提供撤销和到期管理。
 - 常规购物车、任务、订单和自有短链接口从服务端会话读取用户，不信任请求里的用户身份或授权布尔值。
