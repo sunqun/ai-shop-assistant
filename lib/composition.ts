@@ -14,6 +14,9 @@ import { quoteCart } from "@/lib/repository/quote-service";
 import { submitAiOrder } from "@/lib/repository/order-service";
 import { createAssistantSearchUseCase } from "@/lib/application/assistant/search-products";
 import { assistantSearchAgentAdapter } from "@/lib/infrastructure/assistant/search-products-agent";
+import { createAssistantMessageUseCase } from "@/lib/application/assistant/handle-message";
+import { assistantMessageAgentAdapter } from "@/lib/infrastructure/assistant/dialogue-message";
+export { shoppingTaskUseCases } from "@/lib/composition/shopping-task";
 
 export const authUseCases = {
   login: (username: string, password: string, authorizationConsent: boolean) =>
@@ -43,3 +46,5 @@ export const commerceUseCases = createCommerceUseCases({
 });
 
 export const assistantSearchUseCase = createAssistantSearchUseCase(assistantSearchAgentAdapter);
+
+export const assistantMessageUseCase = createAssistantMessageUseCase(assistantMessageAgentAdapter);

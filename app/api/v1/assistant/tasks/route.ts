@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { shoppingTaskResponse, shoppingTaskResultResponse } from "@/lib/shop-task/shopping-task-http";
-import { createShoppingTask } from "@/lib/shop-task/shopping-task-service";
-import { getActiveTask, taskView } from "@/lib/shop-task/shopping-task-store";
+import { shoppingTaskUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     return shoppingTaskResultResponse(
-      { task: await createShoppingTask({ ...parsed.data, userid }) },
+      { task: await shoppingTaskUseCases.create({ ...parsed.data, userid }) },
       202
     );
   });
@@ -30,7 +29,7 @@ export async function POST(request: Request) {
 
 export async function GET() {
   return shoppingTaskResponse(async (userid) => {
-    const task = await getActiveTask(userid);
-    return NextResponse.json({ task: task ? taskView(task) : null });
+    const task = await shoppingTaskUseCases.getActive(userid);
+    return NextResponse.json({ task: task ? shoppingTaskUseCases.toView(task) : null });
   });
 }

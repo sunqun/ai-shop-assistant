@@ -12,8 +12,7 @@ import {
   resolveAssistantIntent,
 } from "@/lib/intent";
 import type { DialogueContext, IntentRouting, SearchResolution } from "@/lib/intent/type";
-import { createShoppingTask, actOnShoppingTask } from "@/lib/shop-task/shopping-task-service";
-import { getActiveTask, getTask, taskView } from "@/lib/shop-task/shopping-task-store";
+import { shoppingTaskUseCases } from "@/lib/composition/shopping-task";
 import {
   SHOPPING_PHASE_LABELS,
   CANCELLABLE_PHASES,
@@ -21,7 +20,6 @@ import {
 } from "@/lib/shop-task/shopping-task-types";
 import { analyzeCurrentProductReviews } from "@/lib/reviews/analysis-service";
 import type { ReviewAnalysisReport } from "@/lib/reviews/types";
-import { updateTask } from "@/lib/shop-task/shopping-task-store";
 
 // 对话层一次处理的结果：回传最新任务视图、回复文案与本次采用的路由信息。
 export type AssistantMessageResult = {
@@ -46,13 +44,13 @@ export async function handleAssistantMessage(
   input: AssistantMessageInput
 ): Promise<AssistantMessageResult> {
   // 先定位「活动任务」与「本次要操作的任务记录」：无 taskId 时默认取活动任务。
-  const active = await getActiveTask(input.userid);
+  const active = await shoppingTaskUseCases.getActive(input.userid);
   const record = input.taskId
     ? active?.taskId === input.taskId
       ? active
-      : await getTask(input.userid, input.taskId)
+      : await shoppingTaskUseCases.get(input.userid, input.taskId)
     : active;
-  const task = record ? taskView(record) : null;
+  const task = record ? shoppingTaskUseCases.toView(record) : null;
   // 组装对话上下文，供确定性规则和统一模型解析使用。
   const state: DialogueContext = {
     phase: task?.phase,
@@ -80,7 +78,7 @@ export async function handleAssistantMessage(
   });
   // status：重新读取任务最新状态并拼成一句话进度回复。
   const status = async (routing: IntentRouting): Promise<AssistantMessageResult> => {
-    const latest = record ? taskView(await getTask(input.userid, record.taskId)) : null;
+    const latest = record ? shoppingTaskUseCases.toView(await shoppingTaskUseCases.get(input.userid, record.taskId)) : null;
     return {
       task: latest,
       reply: latest
@@ -92,7 +90,7 @@ export async function handleAssistantMessage(
   // 传入的 taskId 与当前活动任务不一致时，拒绝操作，避免串任务。
   if (active && input.taskId && active.taskId !== input.taskId) {
     return {
-      task: taskView(active),
+      task: shoppingTaskUseCases.toView(active),
       reply: "已有另一项购物任务正在执行，请先查看该任务再操作。",
       routing: {
         layer: "rule",
@@ -110,8 +108,8 @@ export async function handleAssistantMessage(
       let latest = task;
       // 任务处于可取消阶段时，置 reviewHold 暂停自动提交，等待用户先确定候选商品。
       if (task)
-        latest = taskView(
-          await updateTask(input.userid, task.taskId, (current) => {
+        latest = shoppingTaskUseCases.toView(
+          await shoppingTaskUseCases.update(input.userid, task.taskId, (current) => {
             if (CANCELLABLE_PHASES.includes(current.phase)) current.data.reviewHold = true;
           })
         );
@@ -178,7 +176,7 @@ export async function handleAssistantMessage(
       if (!task.canCancel)
         return message(`当前状态为“${SHOPPING_PHASE_LABELS[task.phase]}”，不能取消。`, routing);
       // 交易动作必须通过任务状态机执行，对话层不能直接改状态。
-      const canceled = await actOnShoppingTask(input.userid, task.taskId, "cancel");
+      const canceled = await shoppingTaskUseCases.act(input.userid, task.taskId, "cancel");
       return {
         task: canceled, // 返回取消后的最新任务视图
         reply: `已接受取消。${SHOPPING_PHASE_LABELS[canceled.phase]}。`,
@@ -198,7 +196,7 @@ export async function handleAssistantMessage(
     )
       return message("报价已变化或尚未展示，请核对最新报价后再次确认下单。", routing);
     // 校验通过后，调用任务状态机执行确认下单，并携带用户当前看到的报价快照。
-    const confirmed = await actOnShoppingTask(input.userid, task.taskId, "confirm", input.quote);
+    const confirmed = await shoppingTaskUseCases.act(input.userid, task.taskId, "confirm", input.quote);
     return { task: confirmed, reply: `${SHOPPING_PHASE_LABELS[confirmed.phase]}。`, routing };
   }
 
@@ -217,7 +215,7 @@ export async function handleAssistantMessage(
         }
       );
     return {
-      task: await createShoppingTask({
+      task: await shoppingTaskUseCases.create({
         ...input,
         dialogue: {
           intent: resolution.intent,

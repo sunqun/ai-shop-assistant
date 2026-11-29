@@ -12,39 +12,20 @@
 import { randomUUID } from "node:crypto";
 import type { RowDataPacket } from "mysql2/promise";
 import { getDbPool } from "@/lib/repository/db";
-import { REVIEW_LEASE_MS } from "@/lib/reviews/types";
+import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
+import type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
 import {
-  CANCELLABLE_PHASES,
   TERMINAL_PHASES,
   type ShoppingPhase,
-  type ShoppingTask,
   type ShoppingTaskData,
 } from "./shopping-task-types";
 
 // 购物任务业务错误：附带业务错误码与 HTTP 状态码，供上层统一映射响应。
-export class ShoppingTaskError extends Error {
-  constructor(
-    public readonly code: string,
-    message: string,
-    public readonly status = 409,
-  ) {
-    super(message);
-  }
-}
+export { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 
 // 数据库层任务记录（领域对象）：由 fromRow 从行数据构造，供业务逻辑读写。
-export type TaskRecord = {
-  taskId: string;
-  userid: string;
-  query: string;
-  phase: ShoppingPhase;
-  revision: number;
-  data: ShoppingTaskData;
-  commitAfter: string | null;
-  operationToken: string | null;
-  operationStartedAt: string | null;
-  activeUser: string | null;
-};
+export type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
+export { isOperationStale, taskView } from "@/lib/domain/shopping-tasks/state-machine";
 
 // 将数据库日期/字符串值统一转为 ISO 字符串；空值返回 null。
 function timestamp(value: unknown): string | null {
@@ -67,55 +48,6 @@ function fromRow(row: RowDataPacket): TaskRecord {
     operationStartedAt: timestamp(row.operation_started_at),
     activeUser: row.active_user ?? null,
   };
-}
-
-// 将领域对象 TaskRecord 转换为返回给前端的 ShoppingTask 视图，
-// 并基于当前 phase / operationToken / 是否过期计算前端可执行的操作能力位。
-// 常情况下按阶段推进；卡死了也能推进恢复；但如果正因「看评论」暂缓自动下单，就按住不让走
-export function taskView(task: TaskRecord): ShoppingTask {
-  const stale = isOperationStale(task);
-  const { reviewProgress, ...publicData } = task.data;
-  const reviewBusy = !!(
-    reviewProgress?.operationToken &&
-    reviewProgress.operationStartedAt &&
-    Date.now() - Date.parse(reviewProgress.operationStartedAt) < REVIEW_LEASE_MS
-  );
-  return {
-    ...publicData,
-    taskId: task.taskId,
-    query: task.query,
-    phase: task.phase,
-    revision: task.revision,
-    commitAfter: task.commitAfter,
-    canCancel: CANCELLABLE_PHASES.includes(task.phase),
-    canConfirm:
-      task.phase === "awaiting_confirmation" &&
-      !!task.data.product &&
-      !!task.data.quote &&
-      !task.operationToken,
-    canAdvance:
-      !(task.data.reviewHold && task.phase === "ready_to_order") &&
-      ((!task.operationToken &&
-        ["queued", "ready_to_order", "cancel_pending"].includes(task.phase)) ||
-        (stale && !["committing", "reconciling_result"].includes(task.phase))),
-    canRecover:
-      task.phase === "reconciling_result" ||
-      (task.phase === "committing" && stale),
-    terminal: TERMINAL_PHASES.includes(task.phase),
-    canResumeAfterReviews:
-      !!task.data.reviewHold &&
-      CANCELLABLE_PHASES.includes(task.phase) &&
-      !reviewBusy,
-  };
-}
-
-// 判断一次正在执行的操作是否已过期：存在操作令牌、有开始时间，且超过 120 秒。
-export function isOperationStale(task: TaskRecord): boolean {
-  return (
-    !!task.operationToken &&
-    !!task.operationStartedAt &&
-    Date.now() - Date.parse(task.operationStartedAt) > 120_000
-  );
 }
 
 // 按 userid + taskId 读取单个任务；不存在则抛 404。

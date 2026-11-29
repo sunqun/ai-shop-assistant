@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { shoppingTaskResponse, shoppingTaskResultResponse } from "@/lib/shop-task/shopping-task-http";
-import { actOnShoppingTask } from "@/lib/shop-task/shopping-task-service";
+import { shoppingTaskUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ export async function POST(
       confirmation = body.data;
     }
     return shoppingTaskResultResponse({
-      task: await actOnShoppingTask(userid, taskId, parsed.data, confirmation),
+      task: await shoppingTaskUseCases.act(userid, taskId, parsed.data, confirmation),
     });
   });
 }

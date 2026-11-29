@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { shoppingTaskResponse, shoppingTaskResultResponse } from "@/lib/shop-task/shopping-task-http";
-import { handleAssistantMessage } from "@/lib/agent/dialogue-agent";
+import { assistantMessageUseCase } from "@/lib/composition";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,6 +25,6 @@ export async function POST(request: Request) {
         { code: "INVALID_MESSAGE", message: "请提供有效的消息和任务上下文。" },
         { status: 400 }
       );
-    return shoppingTaskResultResponse(await handleAssistantMessage({ ...parsed.data, userid }));
+    return shoppingTaskResultResponse(await assistantMessageUseCase.handle({ ...parsed.data, userid }));
   });
 }
