@@ -13,7 +13,7 @@ import { cartUseCases } from "@/lib/composition/cart";
 import { quoteUseCases } from "@/lib/composition/quotes";
 import { orderSubmissionUseCases } from "@/lib/composition/orders";
 import { createAssistantSearchUseCase } from "@/lib/application/assistant/search-products";
-import { assistantSearchAgentAdapter } from "@/lib/infrastructure/assistant/search-products-agent";
+import { assistantSearchDependencies } from "@/lib/infrastructure/assistant/search-products-agent";
 import { createAssistantMessageUseCase } from "@/lib/application/assistant/handle-message";
 import { assistantMessageAgentAdapter } from "@/lib/infrastructure/assistant/dialogue-message";
 export { shoppingTaskUseCases } from "@/lib/composition/shopping-task";
@@ -45,6 +45,6 @@ export const commerceUseCases = createCommerceUseCases({
   submitOrder: orderSubmissionUseCases.submitAiOrder,
 });
 
-export const assistantSearchUseCase = createAssistantSearchUseCase(assistantSearchAgentAdapter);
+export const assistantSearchUseCase = createAssistantSearchUseCase(assistantSearchDependencies);
 
 export const assistantMessageUseCase = createAssistantMessageUseCase(assistantMessageAgentAdapter);

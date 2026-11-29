@@ -12,32 +12,14 @@ import {
   resolveAssistantIntent,
 } from "@/lib/intent";
 import type { DialogueContext, IntentRouting, SearchResolution } from "@/lib/intent/type";
+import type { AssistantMessageInput, AssistantMessageResult } from "@/lib/application/assistant/dialogue-types";
 import { shoppingTaskUseCases } from "@/lib/composition/shopping-task";
 import {
   SHOPPING_PHASE_LABELS,
   CANCELLABLE_PHASES,
-  type ShoppingTask,
 } from "@/lib/shop-task/shopping-task-types";
 import { reviewAnalysisUseCase } from "@/lib/composition/reviews";
-import type { ReviewAnalysisReport } from "@/lib/reviews/types";
-
-// 对话层一次处理的结果：回传最新任务视图、回复文案与本次采用的路由信息。
-export type AssistantMessageResult = {
-  task?: ShoppingTask | null;
-  reply?: string;
-  routing: IntentRouting;
-  resumeTask?: boolean; // 恢复任务自动推进
-  pauseTask?: boolean; // 暂停任务自动推进（如评论分析进行中、自动任务暂缓提交）
-  reviewAnalysis?: ReviewAnalysisReport; // 评论分析报告，供前端展示口碑结论
-};
-// 对话层输入：用户身份、消息原文与幂等键；taskId/quote 用于续接任务或确认下单。
-export type AssistantMessageInput = {
-  userid: string;
-  query: string;
-  idempotencyKey: string;
-  taskId?: string;
-  quote?: { quoteId: string; cartVersion: number };
-};
+export type { AssistantMessageInput, AssistantMessageResult } from "@/lib/application/assistant/dialogue-types";
 
 // 对话层只决定路由；交易动作仍调用原任务状态机，不能由模型直接执行。
 export async function handleAssistantMessage(

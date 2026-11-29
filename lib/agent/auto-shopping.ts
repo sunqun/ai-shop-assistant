@@ -15,6 +15,7 @@ import type { CatalogProduct } from "@/lib/catalog";
 import type { QuoteToolOutput } from "@/lib/mcp/types";
 import type { ShoppingTaskData } from "../shop-task/shopping-task-types";
 import type { DialogueSnapshot } from "../intent/type";
+import { selectTopInStockProduct } from "@/lib/domain/shopping-tasks/select-product";
 
 // 任务模式下由调用方注入的控制钩子，用于取消检查、阶段推进与进度回写。
 export type ShoppingPreparationControl = {
@@ -34,10 +35,7 @@ type ShoppingFinal = {
   quote?: QuoteToolOutput;
 };
 
-// 从商品列表中选择第一个有库存（stock > 0）的商品。
-export function selectTopInStockProduct<T extends { stock: number }>(products: T[]): T | undefined {
-  return products.find((product) => product.stock > 0);
-}
+export { selectTopInStockProduct } from "@/lib/domain/shopping-tasks/select-product";
 
 export async function runShoppingReAct(input: {
   query: string;

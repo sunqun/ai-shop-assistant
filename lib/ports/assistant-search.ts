@@ -1,21 +1,29 @@
+import type { CatalogProduct, ProductSearchIntent, ProductSearchPage } from "@/lib/catalog";
+import type { CatalogSearchToolOutput, McpToolResult } from "@/lib/mcp/types";
+import type { DialogueContext, IntentHistoryTurn, IntentResolution, SearchResolution, IntentRouting } from "@/lib/intent/type";
+
 export type AssistantSearchInput = {
   query: string;
   pageSize: number;
   cursor?: string;
   sessionId?: string;
+  prepared?: SearchResolution;
+  includeAlternatives?: boolean;
 };
 
 export type AssistantSearchResult =
   | {
       ok: true;
       data: {
-        products: unknown[];
+        products: CatalogProduct[];
         nextCursor?: string | null;
         clarification?: string;
-        clarificationContext?: unknown;
+        differences?: ProductSearchPage["differences"];
+        clarificationContext?: ProductSearchPage["clarificationContext"];
       };
+      intent: ProductSearchIntent;
+      routing: IntentRouting;
       intentSummary?: string;
-      routing?: unknown;
       reply?: string;
       sessionId: string;
     }
@@ -24,3 +32,28 @@ export type AssistantSearchResult =
 export interface AssistantSearchPort {
   search(input: AssistantSearchInput): Promise<AssistantSearchResult>;
 }
+
+export type AssistantSearchSession = {
+  getOrCreateSession(sessionId?: string): {
+    sessionId: string;
+    turns: IntentHistoryTurn[];
+    context?: DialogueContext;
+  };
+  appendTurn(sessionId: string, turn: IntentHistoryTurn): void;
+  updateSessionContext(sessionId: string, context: DialogueContext): void;
+};
+
+export type AssistantSearchDependencies = {
+  session: AssistantSearchSession;
+  resolveIntent: (
+    query: string,
+    history: IntentHistoryTurn[],
+    context?: DialogueContext
+  ) => Promise<IntentResolution>;
+  searchCatalog: (input: {
+    intent: ProductSearchIntent;
+    pageSize: number;
+    cursor?: string;
+    includeAlternatives?: boolean;
+  }) => Promise<McpToolResult<CatalogSearchToolOutput>>;
+};
