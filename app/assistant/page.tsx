@@ -1,10 +1,12 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { AssistantComposer } from "./assistant-composer";
-import { AssistantMessages } from "./assistant-messages";
-import { ShoppingWorkflow } from "./shopping-workflow";
-import { useAssistant } from "./use-assistant";
+import {
+  AssistantComposer,
+  AssistantMessages,
+  ShoppingWorkflow,
+  useAssistant,
+} from "@/features/assistant";
 import "./assistant.css";
 
 export default function AssistantTestPage() {

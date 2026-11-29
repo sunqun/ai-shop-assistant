@@ -2,12 +2,11 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ session: vi.fn(), query: vi.fn() }));
+const mocks = vi.hoisted(() => ({ session: vi.fn(), active: vi.fn(), toView: vi.fn((task: unknown) => task) }));
 vi.mock("@/lib/auth/auth-server", () => ({ readSession: mocks.session }));
-vi.mock("@/lib/infrastructure/db/pool", () => ({
-  getDbPool: () => ({ query: mocks.query }),
+vi.mock("@/lib/composition", () => ({
+  shoppingTaskUseCases: { getActive: mocks.active, toView: mocks.toView },
 }));
-vi.mock("@/lib/composition/shopping-task", () => ({ createShoppingTask: vi.fn() }));
 
 import { GET } from "@/app/api/v1/assistant/tasks/route";
 
@@ -19,33 +18,29 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("shopping task initialization", () => {
   it("returns an empty task for a user without task records", async () => {
-    mocks.query.mockResolvedValue([[], []]);
+    mocks.active.mockResolvedValue(null);
 
     const response = await GET();
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ task: null });
-    expect(mocks.query).toHaveBeenCalledExactlyOnceWith(
-      "SELECT * FROM shopping_tasks WHERE active_user = ?",
-      ["new-user"]
-    );
   });
 
   it("keeps missing schema visible as an unavailable service instead of an empty task", async () => {
     const error = Object.assign(new Error("Table 'shop.shopping_tasks' doesn't exist"), {
       code: "ER_NO_SUCH_TABLE",
     });
-    mocks.query.mockRejectedValue(error);
+    mocks.active.mockRejectedValue(error);
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
 
     const response = await GET();
 
     expect(response.status).toBe(503);
-    expect(await response.json()).toEqual({
+    expect(await response.json()).toMatchObject({
       code: "SHOPPING_TASK_UNAVAILABLE",
       message: "购物任务暂时无法处理，请稍后重试查询当前任务。",
     });
-    expect(log).toHaveBeenCalledWith("shopping task request failed", error.message);
+    expect(log).toHaveBeenCalledWith("shopping task request failed", { type: "Error" });
   });
 
   it("does not query tasks before authentication", async () => {
@@ -54,7 +49,7 @@ describe("shopping task initialization", () => {
     const response = await GET();
 
     expect(response.status).toBe(401);
-    expect(mocks.query).not.toHaveBeenCalled();
+    expect(mocks.active).not.toHaveBeenCalled();
   });
 
   it("fresh-install shopping_tasks schema drops the removed mode column and orders after users", () => {

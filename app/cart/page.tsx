@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { PlaceholderCard } from "@/components/page-shell";
-import { CartRow } from "./cartRow";
-import { CartTotal } from "./cartTotal";
-import { useCart } from "./use-cart";
+import { PlaceholderCard } from "@/components/layout/page-shell";
+import { CartRow } from "@/features/cart";
+import { CartTotal } from "@/features/cart";
+import { useCart } from "@/features/cart";
 
 export default function CartPage() {
   const router = useRouter();

@@ -2,8 +2,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ fetch: vi.fn(), products: vi.fn(), quote: vi.fn(), reconcile: vi.fn(), submit: vi.fn(), push: vi.fn(), user: { userid: "user", isAuthorized: true } }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
-vi.mock("@/components/auth", () => ({ useAuth: () => ({ user: mocks.user, loading: false, openLogin: vi.fn() }) }));
-vi.mock("@/app/cart/api", () => ({ fetchCartRequest: mocks.fetch, getProductsRequest: mocks.products, quoteCartRequest: mocks.quote, reconcileCartRequest: mocks.reconcile, submitOrderRequest: mocks.submit }));
+vi.mock("@/features/auth", () => ({ useAuth: () => ({ user: mocks.user, loading: false, openLogin: vi.fn() }) }));
+vi.mock("@/features/cart/client/api", () => ({
+  fetchCartRequest: mocks.fetch,
+  quoteCartRequest: mocks.quote,
+  reconcileCartRequest: mocks.reconcile,
+  submitOrderRequest: mocks.submit,
+}));
+vi.mock("@/features/catalog/client", () => ({ getProductsByIdsRequest: mocks.products }));
 import CartPage from "@/app/cart/page";
 beforeEach(() => {
   vi.resetAllMocks();

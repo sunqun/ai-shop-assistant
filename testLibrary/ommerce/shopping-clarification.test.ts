@@ -2,20 +2,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
 import type { CatalogProduct } from "@/lib/domain/catalog/types";
 import { TERMINAL_PHASES } from "@/lib/domain/shopping-tasks/types";
+import { taskView } from "@/lib/domain/shopping-tasks/state-machine";
 
 const mocks = vi.hoisted(() => ({ prepare: vi.fn(), order: vi.fn(), link: vi.fn(), task: undefined as TaskRecord | undefined }));
 vi.mock("@/lib/composition/shopping-preparation", () => ({ runShoppingReAct: mocks.prepare }));
 vi.mock("@/lib/composition/orders", () => ({ orderSubmissionUseCases: { submitAiOrder: mocks.order } }));
 vi.mock("@/lib/composition/payment-links", () => ({ paymentLinkUseCases: { create: mocks.link } }));
-vi.mock("@/lib/composition/shopping-task-persistence", async (original) => ({
-  ...(await original<object>()),
-  getTask: async () => mocks.task!,
-  updateTask: async (_userid: string, _taskId: string, mutate: (record: TaskRecord) => void) => {
-    const record = mocks.task!;
-    mutate(record);
-    record.revision += 1;
-    if (TERMINAL_PHASES.includes(record.phase)) record.activeUser = null;
-    return record;
+vi.mock("@/lib/composition/shopping-task-persistence", () => ({
+  shoppingTaskPersistence: {
+    get: async () => mocks.task!,
+    getActive: async () => null,
+    toView: taskView,
+    isOperationStale: () => false,
+    create: async () => mocks.task!,
+    update: async (_userid: string, _taskId: string, mutate: (record: TaskRecord) => void) => {
+      const record = mocks.task!;
+      mutate(record);
+      record.revision += 1;
+      if (TERMINAL_PHASES.includes(record.phase)) record.activeUser = null;
+      return record;
+    },
   },
 }));
 import { actOnShoppingTask } from "@/lib/composition/shopping-task";

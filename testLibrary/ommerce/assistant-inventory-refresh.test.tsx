@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ToastProvider } from "@/components/toast-provider";
+import { ToastProvider } from "@/components/ui/toast-provider";
 
-vi.mock("@/features/cart/client/api", () => ({
+vi.mock("@/features/cart", () => ({
   reconcileAiCartRequest: vi.fn(async () => ({
     success: true,
     data: {
@@ -25,7 +25,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
-import { AssistantDocker } from "@/features/assistant/components/assistant-dock";
+import { AssistantDocker } from "@/features/assistant";
 
 const product = {
   id: "desk-kit",

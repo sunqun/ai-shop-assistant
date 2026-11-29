@@ -1,11 +1,11 @@
 "use client";
 
 import { use, useEffect, useMemo, useState } from "react";
-import { PageShell } from "@/components/page-shell";
+import { PageShell } from "@/components/layout/page-shell";
 import { lineSubtotalMinor } from "@/lib/common/money";
 import { showToast } from "@/lib/client/toast";
-import { getPaymentLinkRequest, submitPaymentLinkOrderRequest } from "./api";
-import type { Order, PaymentLink, Quote } from "./type";
+import { getPaymentLinkRequest, submitPaymentLinkOrderRequest } from "@/features/payment-links";
+import type { Order, PaymentLink, Quote } from "@/features/payment-links";
 
 function formatMinor(value: number) {
   return `NT$${Math.round(value / 100).toLocaleString()}`;

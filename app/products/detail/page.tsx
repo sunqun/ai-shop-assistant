@@ -2,14 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
-import { PageShell } from "@/components/page-shell";
-import { addToCart } from "@/features/cart/client/actions";
+import { PageShell } from "@/components/layout/page-shell";
+import { addToCart } from "@/features/cart";
 import { showToast } from "@/lib/client/toast";
-import type { CatalogProduct, CatalogReview } from "./type";
-import { getProductDetailRequest } from "@/features/catalog/client/api";
-import { ProductGallery } from "./productGallery";
-import { ProductInfo } from "./productInfo";
-import { Reviews } from "./reviews";
+import {
+  getProductDetailRequest,
+  ProductGallery,
+  ProductInfo,
+  Reviews,
+  type CatalogProduct,
+  type CatalogReview,
+} from "@/features/catalog";
 
 export default function ProductDetailPage({
   searchParams,

@@ -13,10 +13,10 @@
 | HTTP | app/api/v1、app/api/internal | 请求解析、网页会话、参数约束、响应与错误映射。 |
 | 意图 | lib/intent | 确定性规则、单次模型解析、本轮条件校验、历史合并与冲突澄清。 |
 | Agent编排 | lib/agent | 搜索会话、动作分发、购物准备与工具调用，不替代交易校验。 |
-| 购物任务 | lib/shop-task | 持久化任务、行锁状态迁移、准备/确认/取消/恢复及评论暂停。 |
+| 购物任务 | lib/application/shopping-tasks、lib/domain/shopping-tasks | 持久化任务、行锁状态迁移、准备/确认/取消/恢复及评论暂停。 |
 | 内部工具 | lib/mcp、lib/agent/tool-registry.ts | 目录、评论、购物车、报价、建单和短链的进程内工具契约。 |
-| 目录与评论 | lib/catalog、lib/reviews | 商品筛选、别名、规格核实、公开评论读取和有引用的分析。 |
-| 领域与存储 | lib/repository、lib/pricing-domain.ts | 用户、库存、购物车、报价、订单、短链及统一计价。 |
+| 目录与评论 | lib/domain/catalog、lib/domain/reviews | 商品筛选、别名、规格核实、公开评论读取和有引用的分析。 |
+| 领域与存储 | lib/domain、lib/infrastructure | 用户、库存、购物车、报价、订单、短链及统一计价。 |
 
 ~~~mermaid
 flowchart LR
@@ -177,7 +177,7 @@ queued → searching → selecting → reconciling → quoting
 
 ### 6.2 统一计价和报价
 
-金额存储为最小货币单位；统一由lib/pricing-domain.ts计算，公开报价包含subtotalMinor、discountMinor、shippingMinor、totalDueMinor、quoteId、cartVersion、expiresAt及ruleVersion。
+金额存储为最小货币单位；统一由lib/domain/pricing/calculate-best-quote.ts计算，公开报价包含subtotalMinor、discountMinor、shippingMinor、totalDueMinor、quoteId、cartVersion、expiresAt及ruleVersion。
 
 - A：折前商品小计满100000分减10000分。
 - B：折前商品小计满99000分免运，否则10000分。

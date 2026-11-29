@@ -87,18 +87,21 @@ npm run dev
 | --- | --- |
 | `app/` | 页面、页面组件、客户端状态与 `api.ts` 请求封装 |
 | `app/api/v1/` | HTTP 边界：登录态、参数校验、调用业务服务、错误码与响应 |
-| `components/` | 跨页面组件、登录/语言/提示 Provider、首页商品组件与助手 Dock |
-| `lib/auth/` | 认证、密码、会话、用户数据与登录重试封装 |
-| `lib/catalog/` | 商品目录、查询分页、规格核实、推荐排序、公开评论读取 |
+| `components/` | 跨页面组件与全局 Provider（登录/语言/提示/布局） |
+| `features/` | 按业务特性组织的 UI、交互与客户端请求（assistant/cart/catalog/payment-links） |
+| `contracts/` | 跨前后端共用的 HTTP DTO / schema |
+| `lib/auth/` | 服务端会话、密码与 MCP 凭证校验 |
+| `lib/client/` | 浏览器端通用请求封装、鉴权重试与 Toast |
 | `lib/intent/` | 统一意图路由、结构化抽取、上下文补槽、条件合并/撤销与数值校验 |
 | `lib/agent/` | 搜索/对话编排、工具注册、搜索会话、受控购物 ReAct |
 | `lib/llm/` | 模型客户端、配置、结构化工具调用、错误/重试与通用 ReAct |
 | `lib/mcp/` | 目录/交易/交接链接工具契约与转发（当前为进程内调用） |
-| `lib/shop-task/` | 购物任务类型、存储、状态机编排与任务 HTTP 辅助 |
-| `lib/repository/` | 数据库连接池、购物车、报价、订单、优惠资格及交接链接服务 |
-| `lib/pricing-domain.ts` | 唯一价格规则实现与金额转换/小计 |
-| `lib/inventory-domain.ts` | 库存请求归一化与可分配数量计算 |
-| `lib/cart-client/` | 网页购物车请求与客户端操作封装 |
+| `lib/domain/` | 纯业务规则：价格/优惠/库存/购物车/报价/订单/评论/任务状态机 |
+| `lib/application/` | 用例编排、授权上下文与事务边界 |
+| `lib/ports/` | application 所需的外部能力接口（repository/transaction/llm/runtime） |
+| `lib/infrastructure/` | ports 实现：连接池、事务、repositories、LLM 供应商 |
+| `lib/composition/` | server-only 组装入口，把 infrastructure 注入 application |
+| `lib/http/` | HTTP schema、错误码映射与响应助手 |
 | `db/` | 数据库结构（`ddl.sql`）与种子数据（`dml.sql`） |
 | `testLibrary/` | 自动化用例（`auth` / `domain` / `intent` / `ommerce`） |
 

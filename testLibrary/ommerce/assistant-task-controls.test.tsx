@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AssistantComposer } from "@/app/assistant/assistant-composer";
-import type { AssistantController } from "@/app/assistant/use-assistant";
+import { AssistantComposer } from "@/features/assistant";
+import type { AssistantController } from "@/features/assistant";
 import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
-import { AssistantMessages } from "@/app/assistant/assistant-messages";
+import { AssistantMessages } from "@/features/assistant";
 import { product } from "../intent/fixtures";
 
 afterEach(cleanup);

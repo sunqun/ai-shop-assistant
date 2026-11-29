@@ -18,8 +18,8 @@
 ## 核心业务约束
 
 > 价格、优惠资格、库存分配、任务状态迁移等规则的依赖方向、事务边界与分层落位见 `rules/backend_architecture.md`；本节仅保留各领域入口函数与规则索引，以及该规则未展开的约束。
-- **价格与优惠**：所有入口共用 `quoteCart()` → `lib/pricing-domain.ts` 的 `calculateBestQuote()`，复用 `toMinor()` / `lineSubtotalMinor()`；修改规则同步版本、边界用例和旧报价失效校验。
-- **身份与资格**：优惠资格集中在 `promotion-eligibility.ts`，下单事务中再次验证；对话任务 C 资格不能仅凭 AI 来源授予网页/短链；订单对话来源用经绑定核实的 `shoppingTaskId`。
+- **价格与优惠**：所有入口共用 `quoteCartInTransaction()` → `lib/domain/pricing/calculate-best-quote.ts` 的 `calculateBestQuote()`，复用 `lib/common/money.ts` 的 `toMinor()` / `lineSubtotalMinor()`；修改规则同步版本、边界用例和旧报价失效校验。
+- **身份与资格**：优惠资格集中在 `lib/domain/promotion/promotion-eligibility.ts`，下单事务中再次验证；对话任务 C 资格不能仅凭 AI 来源授予网页/短链；订单对话来源用经绑定核实的 `shoppingTaskId`。
 - **意图与模型**：复用 `resolveAssistantIntent()` / `isSearchResolution()` 和 `lib/llm/`；保持精确命令优先及一次结构化解析，不恢复双模型分类。新搜索清除旧约束，补充搜索仅按明确修改合并；校验条件、数值证据和购买件数，不清楚则澄清，不退化为无条件查询或默认为单件。模型不得编造商品、金额、库存或执行结果。
 - **幂等与库存**：库存以服务端可分配量为准，保留 24 小时预留与到期重校验；模型/工具调用在任务行锁外执行，仅安全可重放的操作允许重试。
 - **展示与评论**：分页/筛选/排序作用于服务端完整集合；前端与 Agent 展示服务端报价，保留加载、空数据、失败、权限不足和处理中状态。断连不等于订单失败。评论用公开脱敏来源，保留快照分页、真实进度和 `reviewHold` 恢复流程。

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { AuthProvider } from "@/components/auth/auth-provider";
-import { useAuth } from "@/components/auth/context";
-import { addToCart } from "@/features/cart/client/actions";
-import { createPaymentLinkRequest, listPaymentLinksRequest } from "@/features/payment-links/client/api";
+import { AuthProvider } from "@/features/auth/components/auth-provider";
+import { useAuth } from "@/features/auth/context";
+import { addToCart } from "@/features/cart";
+import { createPaymentLinkRequest, listPaymentLinksRequest } from "@/features/payment-links";
 import { showToast } from "@/lib/client/toast";
 
 vi.mock("@/lib/client/toast", () => ({ showToast: vi.fn() }));

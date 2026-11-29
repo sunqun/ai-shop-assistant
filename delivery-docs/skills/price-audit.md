@@ -30,9 +30,9 @@ metadata:
 
 当前 AI 商城可从以下位置开始；若目录已变，沿导入查找新位置，不创建兼容副本：
 
-- `lib/pricing-domain.ts`：价格规则、金额转换和行小计。
-- `lib/repository/quote-service.ts`：共用报价服务。
-- `lib/repository/order-service.ts`：下单前的规则及金额校验。
+- `lib/domain/pricing/calculate-best-quote.ts`：价格规则；金额转换和行小计见 `lib/common/money.ts`。
+- `lib/application/quotes/use-cases.ts`：共用报价服务（`quoteCartInTransaction()`）。
+- `lib/application/orders/use-cases.ts`：下单前的规则及金额校验（`submitAiOrder()`）。
 - `app/api/v1/carts/quote/route.ts`：网页报价。
 - `app/api/v1/assistant/cart/quote/route.ts`、`lib/mcp/commerce-server.ts`：Agent 报价。
 

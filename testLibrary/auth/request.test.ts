@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { request } from "@/lib/client/request";
 import { showToast } from "@/lib/client/toast";
+import { registerAuthRecovery } from "@/lib/client/auth-recovery";
 
 vi.mock("@/lib/client/toast", () => ({ showToast: vi.fn() }));
 
@@ -68,19 +69,12 @@ describe("request error handling", () => {
 
   it("keeps login requests opted out of 401 retry even with caller handling", async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ code: "UNAUTHENTICATED", message: "登录失败" }, { status: 401 }));
-    const authRequired = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    window.addEventListener("auth-required", authRequired);
-    try {
-      expect(await request("/api/login", { method: "POST" }, {
-        retryOnUnauthorized: false, errorHandling: "caller",
-      })).toMatchObject({ success: false, status: 401, code: "UNAUTHENTICATED" });
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(authRequired).not.toHaveBeenCalled();
-      expect(showToast).not.toHaveBeenCalled();
-    } finally {
-      window.removeEventListener("auth-required", authRequired);
-    }
+    expect(await request("/api/login", { method: "POST" }, {
+      retryOnUnauthorized: false, errorHandling: "caller",
+    })).toMatchObject({ success: false, status: 401, code: "UNAUTHENTICATED" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(showToast).not.toHaveBeenCalled();
   });
 
   it("does not Toast an intermediate 401 when login retry succeeds", async () => {
@@ -88,14 +82,13 @@ describe("request error handling", () => {
       .mockResolvedValueOnce(Response.json({ code: "UNAUTHENTICATED" }, { status: 401 }))
       .mockResolvedValueOnce(Response.json({ user: "u1" }));
     vi.stubGlobal("fetch", fetchMock);
-    const resume = (event: Event) => (event as CustomEvent<{ resume: () => void }>).detail.resume();
-    window.addEventListener("auth-required", resume);
+    const unregister = registerAuthRecovery(({ resume }) => resume());
     try {
       expect(await request("/api/test")).toEqual({ success: true, data: { user: "u1" } });
       expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(showToast).not.toHaveBeenCalled();
     } finally {
-      window.removeEventListener("auth-required", resume);
+      unregister();
     }
   });
 });

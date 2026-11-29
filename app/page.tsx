@@ -1,11 +1,9 @@
 "use client";
 
-import { AssistantDocker } from "@/features/assistant/components/assistant-dock";
-import type { GetProductsParams } from "../components/home/type";
 import { ArrowRight, Package, Search, Tags, X } from "lucide-react";
-import { ProductCard } from "../components/home/productCard";
-import { Header } from "../components/home/header";
-import { useCatalog } from "../components/home/use-catalog";
+import { AssistantDocker } from "@/features/assistant";
+import { addToCart, animateProductToCart } from "@/features/cart";
+import { Header, ProductCard, useCatalog, type GetProductsParams } from "@/features/catalog";
 
 export default function HomePage() {
   const {
@@ -28,7 +26,7 @@ export default function HomePage() {
     setReload,
     handleAdd,
     loadMore,
-  } = useCatalog();
+  } = useCatalog({ addToCart, animateProductToCart });
 
   return (
     <div className="shop-home">

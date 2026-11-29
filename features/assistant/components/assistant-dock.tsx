@@ -9,13 +9,13 @@
  */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { reconcileAiCartRequest, quoteAiCartRequest, submitAiOrderRequest } from "@/features/cart/client/api";
-import { addToCart as persistCartItem } from "@/features/cart/client/actions";
-import { useOptionalAuth } from "@/components/auth";
+import { reconcileAiCartRequest, quoteAiCartRequest, submitAiOrderRequest } from "@/features/cart";
+import { addToCart as persistCartItem } from "@/features/cart";
+import { useOptionalAuth } from "@/features/auth";
 import { showToast } from "@/lib/client/toast";
 import { ArrowRight, Bot } from "lucide-react";
-import { PaymentLinks } from "@/features/payment-links/components/payment-links-panel";
-import { usePaymentLinks } from "@/features/payment-links/hooks/use-payment-links";
+import { PaymentLinks } from "@/features/payment-links";
+import { usePaymentLinks } from "@/features/payment-links";
 import { ProductDetailDialog } from "./product-detail-dialog";
 import { OrderResultDialog } from "./order-result-dialog";
 import { useAssistantSearch } from "../hooks/use-assistant-search";

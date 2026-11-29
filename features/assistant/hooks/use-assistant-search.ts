@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { searchProductsRequest } from "../client/api";
-import { getProductDetailRequest } from "@/features/catalog/client/api";
+import { getProductDetailRequest } from "@/features/catalog/client";
 import type { AgentProduct, AgentReview } from "../types";
 
 export function useAssistantSearch() {

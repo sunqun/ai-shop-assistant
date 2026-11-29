@@ -1,11 +1,11 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
-import { useAssistant } from "@/app/assistant/use-assistant";
+import { useAssistant } from "@/features/assistant";
 import { product } from "../intent/fixtures";
 
 const mocks = vi.hoisted(() => ({ send: vi.fn(), get: vi.fn(), active: vi.fn(), action: vi.fn() }));
-vi.mock("@/components/auth", () => ({
+vi.mock("@/features/auth", () => ({
   useAuth: () => ({ user: { userid: "fixture-refresh" }, loading: false }),
 }));
 vi.mock("@/features/assistant/client/task-api", () => ({
