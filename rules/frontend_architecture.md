@@ -41,13 +41,13 @@ components/
 
 lib/
   client/                   # 浏览器安全的通用请求、hooks、工具
-  server/                   # server-only 能力与服务端适配
+  server/                   # Next.js 服务端辅助能力（ports 实现归 lib/infrastructure/）
 
 contracts/                  # 跨客户端/服务端使用的 HTTP DTO 或 schema
 styles/                     # 全局设计 token、主题（需要时）
 ```
 
-`app/api` 是服务端传输适配器，`lib/server` 是服务端专属基础设施，只有 `lib/client` 保证浏览器安全。`features` 与 `components` 中的模块不整体属于服务端或客户端，按各自边界分别标明（Server Component、Client Component、`'use server'` Action、服务端查询）。特性层按业务领域垂直切分，每个特性自包含 UI、交互状态、数据访问与类型；跨特性复用的内容下沉到共享层。
+`app/api` 是服务端传输适配器，`lib/server` 是 Next.js 服务端辅助能力（ports 实现归 `lib/infrastructure/`），只有 `lib/client` 保证浏览器安全。`features` 与 `components` 中的模块不整体属于服务端或客户端，按各自边界分别标明（Server Component、Client Component、`'use server'` Action、服务端查询）。特性层按业务领域垂直切分，每个特性自包含 UI、交互状态、数据访问与类型；跨特性复用的内容下沉到共享层。
 
 ## 3. 依赖方向
 
@@ -76,7 +76,7 @@ styles/                     # 全局设计 token、主题（需要时）
 ## 4. 路由层 `app/`
 
 - `page.tsx`、`layout.tsx` 等特殊文件负责路由级组合、参数读取、元数据和布局，不堆放长篇业务流程或跨路由复用逻辑。
-- Server Component 可直接调用服务端查询/用例获取数据，并把可序列化的初始数据传给 Client Components。Server Component 不应通过 HTTP 调用本项目自己的 Route Handler 来绕回服务端。
+- Server Component 可直接调用服务端读取用例获取数据，并把可序列化的初始数据传给 Client Components。Server Component、layout、metadata 和普通 GET 查询不得因渲染、刷新或预取触发业务变更；业务写入由明确的变更入口或后台任务执行，展示“处理中”不得顺带推进任务。Server Component 不应通过 HTTP 调用本项目自己的 Route Handler 来绕回服务端。
 - 仅供单一路由或路由段使用的组件、常量、类型和辅助函数可以就近共置，例如放在 `_components/` 或路由专属文件中；跨路由或跨特性复用时再移至 `features/` 或共享层。
 - `app/` 除 `page`、`layout`、`loading`、`error`、`route` 外，也可以包含 Next.js 支持的其他特殊文件（如 `not-found.tsx`、`template.tsx`、`default.tsx`、metadata 文件）及路由局部模块。不要用固定白名单阻止框架约定或路由局部共置。
 - `error.tsx` 等错误边界按 Next.js 约定作为客户端边界；服务端错误记录和用户可见错误状态分别处理。
@@ -97,6 +97,12 @@ styles/                     # 全局设计 token、主题（需要时）
 - 尽量把 `'use client'` 放在需要交互的叶子组件，避免整页进入客户端 bundle。Server Component 可以组合 Client Component。传入的值必须符合 React Flight 的序列化约束；Server Action 引用可按 Next.js 支持的方式传递，普通函数和服务端对象不得跨客户端边界传递。
 - 服务端页面直接调用服务端查询/用例；浏览器端通过特性 HTTP 适配调用 HTTP 接口，或直接调用特性 Server Action。不要在 UI 组件内直接拼 URL 或分散处理底层 `fetch`。
 - 服务端和客户端共享的仅限无副作用的传输契约或纯代码，不共享服务端运行时模块。
+
+### 客户端请求约定
+
+- 浏览器端对商城后端的请求统一通过共享请求客户端 `request()` 发起，返回 `{ success, data | errorMsg }`；鉴权重试、错误归一化由该客户端统一处理，错误展示由特性交互负责。特性 `api.ts` 只做参数/响应适配并调用 `request()`，不在组件内直接 `fetch`、拼 URL 或手写错误处理。
+- 服务端 LLM 调用（`lib/llm/OpenAIClient` 等）走独立的 OpenAI 兼容客户端，不套用商城 `request()`。
+- 调用请求优先使用 `await`；`useEffect` 等不能声明为 `async` 的钩子内，把请求逻辑抽成 `async` 方法后调用，并处理竞态（依赖变化或卸载后丢弃过期结果）与异常，不强制统一 `.then` 或 async IIFE 语法。
 
 ### 缓存与重新验证
 
@@ -119,7 +125,7 @@ styles/                     # 全局设计 token、主题（需要时）
 - `components/layout/` 放可组合的通用布局部件。若 Header 等布局需要显示账号或购物车信息，由页面/Provider 传入数据或 slots，不直接导入具体特性。
 - `lib/client/` 放浏览器安全的通用 API 客户端、请求错误类型、通用 hooks 和纯工具。请求客户端负责鉴权重试与错误归一化，但不得直接弹 Toast、操作页面 DOM 或导入服务端模块。
 - 鉴权重试只应用于安全可重放的请求（查询/读取）。可能重复产生副作用的变更操作（下单、对账、核销、任务推进等）要么携带服务端幂等键并在重试时复用同一键，要么关闭自动重试。
-- `lib/server/` 放服务端专属基础设施或适配器，并用 `server-only` 等方式保护服务端边界。业务用例和领域规则仍按后端架构规则落位。
+- `lib/server/` 仅放不属于 `lib/infrastructure`（ports 实现）和 `features/*/server`（特性查询入口适配）的 Next.js 服务端辅助能力，并用 `server-only` 等方式保护服务端边界；没有具体需要时不创建。业务用例和领域规则仍按后端架构规则落位，依赖组装集中在 `lib/composition.ts`。
 - 共享基础设施不依赖 `app/` 或任何具体特性；只有真正跨特性、且语义稳定的能力才下沉共享层。
 
 ## 8. 数据与类型契约
@@ -130,6 +136,7 @@ styles/                     # 全局设计 token、主题（需要时）
 - 同一接口的 DTO 不因页面不同而重复定义。不同视图可以拥有不同的展示模型，但需由明确的转换逻辑生成。
 - 金额、优惠、资格、库存和任务状态以服务端结果为准。前端只做格式化与展示，不重新报价、不授予资格、不推断交易成功。
 - 所有外部输入在服务端边界验证；客户端校验只改善交互，不替代服务端校验。
+- 错误结果应保留稳定 `code` 和必要的 `requestId`，供特性交互判断与展示，不只返回 `errorMsg`。
 
 ## 9. 状态管理
 
@@ -157,7 +164,7 @@ styles/                     # 全局设计 token、主题（需要时）
 | 无业务语义的基础组件 | `components/ui/` |
 | 共享布局部件 | `components/layout/` |
 | 浏览器通用请求与 hooks | `lib/client/` |
-| 服务端专属基础设施 | `lib/server/` |
+| Next.js 服务端辅助能力（ports 实现归 `lib/infrastructure/`） | `lib/server/` |
 | 浏览器调用的特性 HTTP 适配 | `features/<feature>/client/` |
 | 特性服务端查询 | `features/<feature>/server/` |
 | 特性 Server Actions | `features/<feature>/actions.ts` |
@@ -169,7 +176,7 @@ styles/                     # 全局设计 token、主题（需要时）
 
 ## 12. 禁止事项
 
-- 在 `app/` 路由段目录下放置可复用组件、hooks、数据访问函数或类型（路由局部共置的 `_components/` 除外）。
+- 把跨路由复用的组件、hooks、数据访问函数或类型长期藏在路由段目录内部（路由局部共置的 `_components/`、hooks、类型和辅助函数除外）。
 - 页面组件内直接 `fetch`、拼接 URL、手写请求错误处理或鉴权重试；Server Component 绕回本项目自己的 HTTP 接口。
 - 同一接口在多个特性复制实现；前端类型直接 import 后端领域模型。
 - 组件内手写分页游标、请求代际、去重、轮询等状态机，绕开数据获取层。

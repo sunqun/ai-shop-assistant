@@ -76,7 +76,7 @@ lib/
 - 每个公开用例一个入口函数，负责验证用例前置条件、读取可信身份上下文、通过 ports 取数、调用 domain、持久化结果并返回用例结果。
 - application 决定哪些操作必须在同一事务中完成，不直接操作数据库驱动；infrastructure 负责事务的开启、提交、回滚和连接释放。
 - 有事务的用例通过 transaction port 执行；事务范围覆盖需要原子提交的锁定读取、订单写入、报价核销、库存消费及必要的任务迁移。
-- Repository port 只在事务回调提供的 opaque transaction context 中调用。repository 不得自行开启、提交或回滚事务。
+- 普通只读查询使用受控查询能力；需要行锁、原子提交或一致性快照的读取在事务回调提供的 opaque transaction context 中调用。repository 不得自行开启、提交或回滚事务，连接生命周期由基础设施管理。
 - 模型、网络和其他慢速外部调用不得在数据库事务或行锁范围内执行。
 - application 不返回 `NextResponse`、数据库行对象或模型原始响应，只返回稳定的用例结果或错误。
 - 权限、来源、优惠资格和任务绑定由服务端上下文与持久化事实决定，不能信任客户端或模型自报字段。
@@ -92,10 +92,11 @@ lib/
 
 ## 基础设施层 `lib/infrastructure/**`
 
+- `lib/infrastructure/` 是 ports 的唯一实现落位。前端/Next.js 侧的特性查询入口适配放 `features/*/server/`，不属于 ports 实现的 Next.js 服务端辅助能力放 `lib/server/`，三者不混用。
 - `db/pool.ts` 负责环境解析和连接池配置，并受控地暴露 `getDbPool()`。
 - `transaction.ts` 实现 transaction port，负责 connection 获取、begin、commit、rollback 和释放。
 - `repositories/` 实现 repository ports。函数负责参数绑定、SQL、锁定和行映射，不做优惠、权限、状态迁移或报价判断。
-- Repository 接收由 transaction port 提供的 opaque transaction context，不暴露数据库连接类型，不自行创建连接或事务。动态排序、字段名和 SQL 片段使用白名单。
+- repository 的连接由基础设施管理，不向上层暴露驱动类型。普通只读查询使用受控查询能力；事务内操作必须使用当前事务上下文，禁止另取连接执行。动态排序、字段名和 SQL 片段使用白名单。
 - 第三方 SDK、HTTP client、数据库驱动等具体实现放在 `infrastructure/`，转换为 ports 定义的结果，不把第三方原始响应传给 domain。
 - 数据库迁移放在 `db/migrations/`，同步 `db/ddl.sql`、类型和测试；迁移不属于请求处理逻辑。
 
@@ -131,6 +132,7 @@ Route 只负责读取 request/requestId 和服务端 session、使用 Zod 解析
 - `lib/http/errors.ts` 只负责稳定错误码到 HTTP status/文案的唯一映射，并构造 HTTP 错误响应。
 - `lib/http/request.ts` 统一处理 requestId、成功响应包装、AppError 响应和未预期异常兜底。
 - Route 不维护自己的状态码映射。未预期异常不得把堆栈、SQL、密钥或内部对象返回客户端。
+- 业务可预期失败转换为稳定结果；未预期异常记录后交给适当的错误边界。上述统一兜底仅适用于 HTTP 入口，不得用通用 catch 把框架导航控制流（如 Next.js 的 `redirect()`）转换成普通业务错误。
 
 ## 数据与一致性
 
