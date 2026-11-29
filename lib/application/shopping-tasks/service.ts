@@ -1,7 +1,5 @@
 /**
- * 购物任务（Shopping Task）业务编排层。
- *
- * 负责把 shopping-task-store 提供的"存取与原子状态迁移"原语组织成完整业务流程：
+ * 购物任务（Shopping Task）业务编排层。：
  *   - createShoppingTask：创建任务（前置校验 AI 下单授权）
  *   - prepare：运行 ReAct 准备商品与报价（搜索 → 选品 → 加购 → 报价）
  *   - commitOrder：在取得提交权后真正下单（消费库存预留）
@@ -16,7 +14,7 @@ import type { ShoppingTaskOperations } from "@/lib/ports/shopping-task-operation
 import type { ShoppingTaskPersistence } from "@/lib/ports/repositories/shopping-task-repository";
 import type { ShoppingTaskAuthorization } from "@/lib/ports/shopping-task-authorization";
 import type { DialogueSnapshot } from "@/lib/intent/type";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 import { createShoppingTaskSideEffects } from "./side-effects";
 import { applyShoppingTaskTransition, type ShoppingTaskAction } from "./action-transition";

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { CatalogReview } from "@/lib/catalog";
 import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
-import { CANCELLABLE_PHASES, type ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import { CANCELLABLE_PHASES, type ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 import {
   analyzeReviewBatch,
   answerReviewQuestion,

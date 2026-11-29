@@ -1,7 +1,7 @@
 import { getCatalogProduct } from "@/lib/catalog";
 import { invokeAgentTool } from "@/lib/agent/tool-registry";
 import { createReviewAnalysisService } from "@/lib/application/reviews/service";
-import * as taskStore from "@/lib/shop-task/shopping-task-store";
+import * as taskStore from "@/lib/infrastructure/repositories/shopping-task-persistence";
 import type { ReviewAnalysisDependencies } from "@/lib/ports/review-analysis-dependencies";
 
 const dependencies: ReviewAnalysisDependencies = {

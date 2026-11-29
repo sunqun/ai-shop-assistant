@@ -3,14 +3,14 @@ import { randomUUID } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDbPool } from "@/lib/repository/db";
-import { createShoppingTask, actOnShoppingTask } from "@/lib/shop-task/shopping-task-service";
+import { createShoppingTask, actOnShoppingTask } from "@/lib/composition/shopping-task";
 import {
   assertNotTaskQuote,
   getTask,
   updateTask,
   getActiveTask,
   taskView,
-} from "@/lib/shop-task/shopping-task-store";
+} from "@/lib/infrastructure/repositories/shopping-task-persistence";
 import type { ShoppingPreparationControl } from "@/lib/agent/auto-shopping";
 import type { CatalogProduct } from "@/lib/catalog";
 import type { QuoteToolOutput } from "@/lib/mcp/types";

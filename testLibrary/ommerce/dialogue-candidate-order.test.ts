@@ -1,9 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TaskRecord } from "@/lib/shop-task/shopping-task-store";
-import type { ShoppingTaskData } from "@/lib/shop-task/shopping-task-types";
+import type { TaskRecord, ShoppingTaskData } from "@/lib/domain/shopping-tasks/types";
 import type { ShoppingPreparationControl } from "@/lib/agent/auto-shopping";
-import { TERMINAL_PHASES } from "@/lib/shop-task/shopping-task-types";
+import { TERMINAL_PHASES } from "@/lib/domain/shopping-tasks/types";
 import { dialogue, intent, product } from "../intent/fixtures";
 
 const mocks = vi.hoisted(() => ({
@@ -34,15 +33,15 @@ vi.mock("@/lib/repository/db", () => ({
     ],
   }),
 }));
-vi.mock("@/lib/shop-task/shopping-task-store", async (original) => {
+vi.mock("@/lib/infrastructure/repositories/shopping-task-persistence", async (original) => {
   const store =
-    await original<typeof import("@/lib/shop-task/shopping-task-store")>();
+    await original<typeof import("@/lib/infrastructure/repositories/shopping-task-persistence")>();
   const find = (userid: string, taskId: string) => {
     const record = mocks.records.find(
       (item) => item.userid === userid && item.taskId === taskId,
     );
     if (!record)
-      throw new store.ShoppingTaskError(
+      throw new (await import("@/lib/domain/shopping-tasks/errors")).ShoppingTaskError(
         "TASK_NOT_FOUND",
         "购物任务不存在。",
         404,
@@ -85,7 +84,7 @@ vi.mock("@/lib/shop-task/shopping-task-store", async (original) => {
 });
 
 import { handleAssistantMessage } from "@/lib/agent/dialogue-agent";
-import { actOnShoppingTask } from "@/lib/shop-task/shopping-task-service";
+import { actOnShoppingTask } from "@/lib/composition/shopping-task";
 import { OrderServiceError } from "@/lib/repository/order-service";
 
 const candidate = {

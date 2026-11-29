@@ -1,6 +1,6 @@
 import type { CatalogProduct } from "@/lib/catalog";
 import type { QuoteToolOutput } from "@/lib/mcp/types";
-import type { ShoppingTaskData } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTaskData } from "@/lib/domain/shopping-tasks/types";
 
 export type ShoppingPreparationControl = {
   shoppingTaskId: string;

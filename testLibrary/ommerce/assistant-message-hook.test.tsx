@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 import { useAssistant } from "@/app/assistant/use-assistant";
 import { product } from "../intent/fixtures";
 

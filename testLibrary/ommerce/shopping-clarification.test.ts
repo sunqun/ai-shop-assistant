@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TaskRecord } from "@/lib/shop-task/shopping-task-store";
+import type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
 import type { CatalogProduct } from "@/lib/catalog";
-import { TERMINAL_PHASES } from "@/lib/shop-task/shopping-task-types";
+import { TERMINAL_PHASES } from "@/lib/domain/shopping-tasks/types";
 
 const mocks = vi.hoisted(() => ({ prepare: vi.fn(), order: vi.fn(), link: vi.fn(), task: undefined as TaskRecord | undefined }));
 vi.mock("@/lib/agent/auto-shopping", () => ({ runShoppingReAct: mocks.prepare }));
 vi.mock("@/lib/repository/order-service", async (original) => ({ ...(await original<object>()), submitAiOrder: mocks.order }));
 vi.mock("@/lib/repository/payment-link-service", () => ({ createPaymentLink: mocks.link }));
-vi.mock("@/lib/shop-task/shopping-task-store", async (original) => ({
+vi.mock("@/lib/infrastructure/repositories/shopping-task-persistence", async (original) => ({
   ...(await original<object>()),
   getTask: async () => mocks.task!,
   updateTask: async (_userid: string, _taskId: string, mutate: (record: TaskRecord) => void) => {
@@ -18,7 +18,7 @@ vi.mock("@/lib/shop-task/shopping-task-store", async (original) => ({
     return record;
   },
 }));
-import { actOnShoppingTask } from "@/lib/shop-task/shopping-task-service";
+import { actOnShoppingTask } from "@/lib/composition/shopping-task";
 
 beforeEach(() => {
   vi.clearAllMocks();

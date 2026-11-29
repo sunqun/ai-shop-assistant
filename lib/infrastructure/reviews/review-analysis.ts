@@ -1,7 +1,7 @@
 import { analyzeCurrentProductReviews } from "@/lib/reviews/analysis-service";
 import type { ReviewAnalysisPort } from "@/lib/ports/review-analysis";
 import type { ReviewAnalysisReport } from "@/lib/reviews/types";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 
 export type ReviewAnalysisResult = {
   task: ShoppingTask;

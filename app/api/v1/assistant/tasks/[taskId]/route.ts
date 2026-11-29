@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { shoppingTaskResponse } from "@/lib/shop-task/shopping-task-http";
+import { shoppingTaskResponse } from "@/lib/http/shopping-task-http";
 import { shoppingTaskUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";

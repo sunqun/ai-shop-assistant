@@ -2,7 +2,7 @@ import type { DialogueContext } from "@/lib/intent/type";
 import { shoppingTaskUseCases } from "@/lib/composition/shopping-task";
 import type { AssistantMessageInput } from "@/lib/application/assistant/dialogue-types";
 import type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 
 export type DialogueRuntime = {
   input: AssistantMessageInput;

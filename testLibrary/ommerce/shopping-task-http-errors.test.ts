@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 
 const mocks = vi.hoisted(() => ({ session: vi.fn(), action: vi.fn(), message: vi.fn(), create: vi.fn() }));
 vi.mock("@/lib/auth/auth-server", () => ({ readSession: mocks.session }));
-vi.mock("@/lib/shop-task/shopping-task-service", () => ({
+vi.mock("@/lib/composition/shopping-task", () => ({
   actOnShoppingTask: mocks.action, createShoppingTask: mocks.create,
 }));
 vi.mock("@/lib/agent/dialogue-agent", () => ({ handleAssistantMessage: mocks.message }));

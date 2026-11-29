@@ -1,5 +1,5 @@
 import { request } from "@/lib/auth/auth-retry";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 import type { AssistantMessageResult } from "@/lib/application/assistant/dialogue-types";
 import type { CatalogReview } from "@/lib/catalog";
 

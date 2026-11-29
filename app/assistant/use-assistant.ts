@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/auth";
-import { SHOPPING_PHASE_LABELS, type ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import { SHOPPING_PHASE_LABELS, type ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 import {
   sendAssistantMessageRequest,
   getActiveShoppingTaskRequest,

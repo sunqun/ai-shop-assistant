@@ -1,5 +1,5 @@
 import { REVIEW_LEASE_MS } from "@/lib/reviews/types";
-import { CANCELLABLE_PHASES, TERMINAL_PHASES } from "@/lib/shop-task/shopping-task-types";
+import { CANCELLABLE_PHASES, TERMINAL_PHASES } from "@/lib/domain/shopping-tasks/types";
 import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 import type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
 

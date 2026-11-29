@@ -12,8 +12,8 @@
  */
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { ShoppingTaskError } from "./shopping-task-store";
-import type { ShoppingTask } from "./shopping-task-types";
+import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 
 /** 动作已执行，但服务端任务明确失败或结果待核对时，不能作为 HTTP 成功返回。 */
 export function shoppingTaskResultResponse<T extends { task?: ShoppingTask | null }>(

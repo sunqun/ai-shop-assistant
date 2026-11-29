@@ -1,6 +1,5 @@
 import type { DialogueSnapshot } from "@/lib/intent/type";
-import type { OrderToolOutput } from "@/lib/mcp/types";
-import type { ShoppingTaskData } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTaskData, TaskOrderSnapshot } from "@/lib/domain/shopping-tasks/types";
 
 export type ShoppingTaskPreparationInput = {
   userid: string;
@@ -25,7 +24,7 @@ export type ShoppingTaskOperations = {
     cartVersion: number;
     quoteId: string;
     idempotencyKey: string;
-  }): Promise<OrderToolOutput>;
+  }): Promise<TaskOrderSnapshot>;
   createPaymentLink(input: {
     userid: string;
     productId: string;

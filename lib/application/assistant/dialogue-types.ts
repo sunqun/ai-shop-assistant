@@ -1,6 +1,6 @@
 import type { IntentRouting } from "@/lib/intent/type";
 import type { ReviewAnalysisReport } from "@/lib/reviews/types";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 
 export type AssistantMessageResult = {
   task?: ShoppingTask | null;

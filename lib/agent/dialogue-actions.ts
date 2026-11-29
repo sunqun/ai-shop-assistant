@@ -2,7 +2,7 @@ import type { IntentRouting, SearchResolution } from "@/lib/intent/type";
 import type { AssistantMessageResult } from "@/lib/application/assistant/dialogue-types";
 import { shoppingTaskUseCases } from "@/lib/composition/shopping-task";
 import { reviewAnalysisUseCase } from "@/lib/composition/reviews";
-import { CANCELLABLE_PHASES, SHOPPING_PHASE_LABELS } from "@/lib/shop-task/shopping-task-types";
+import { CANCELLABLE_PHASES, SHOPPING_PHASE_LABELS } from "@/lib/domain/shopping-tasks/types";
 import type { DialogueRuntime } from "@/lib/agent/dialogue-context";
 
 export function createDialogueActions(runtime: DialogueRuntime) {

@@ -1,5 +1,4 @@
-import type { ShoppingTask, ShoppingTaskData } from "@/lib/shop-task/shopping-task-types";
-import type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
+import type { ShoppingTask, ShoppingTaskData, TaskRecord } from "@/lib/domain/shopping-tasks/types";
 
 export type ShoppingTaskCreateInput = {
   userid: string;

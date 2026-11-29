@@ -61,29 +61,8 @@ export type CreatePaymentLinkToolInput = { productId: string; quantity: number }
 export type CreatePaymentLinkToolOutput =
   import("@/lib/application/payment-links/types").PaymentLinkView;
 export type CartToolOutput = import("@/lib/application/commerce/types").ReconcileCartResult;
-export type QuoteToolOutput = {
-  quote: {
-    quoteId: string;
-    cartId: string;
-    cartVersion: number;
-    currency: "TWD";
-    subtotalMinor: number;
-    discountMinor: number;
-    shippingMinor: number;
-    totalDueMinor: number;
-    promotion: string;
-    label: string;
-    ruleVersion: string;
-    expiresAt: string;
-  };
-  appliedRules: string[];
-};
-export type OrderToolOutput = {
-  orderGroupId: string;
-  source: "AI";
-  orders: Array<{ orderId: string }>;
-  audit: { provenance: "assistant"; userId: string };
-};
+export type QuoteToolOutput = import("@/lib/domain/shopping-tasks/types").TaskQuoteSnapshot;
+export type OrderToolOutput = import("@/lib/domain/shopping-tasks/types").TaskOrderSnapshot;
 
 export type WebOrderToolOutput = {
   orderGroupId: string;

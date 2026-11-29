@@ -2,7 +2,7 @@ import type { CatalogProduct } from "@/lib/catalog";
 import type { ReviewSnapshotPage } from "@/lib/catalog/reviews";
 import type { McpToolResult } from "@/lib/mcp/types";
 import type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 
 export type ReviewAnalysisDependencies = {
   task: {

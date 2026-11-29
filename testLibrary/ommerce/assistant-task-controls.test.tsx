@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AssistantComposer } from "@/app/assistant/assistant-composer";
 import type { AssistantController } from "@/app/assistant/use-assistant";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 import { AssistantMessages } from "@/app/assistant/assistant-messages";
 import { product } from "../intent/fixtures";
 

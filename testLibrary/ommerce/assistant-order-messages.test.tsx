@@ -2,7 +2,7 @@ import { act, cleanup, render, renderHook, screen } from "@testing-library/react
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAssistant } from "@/app/assistant/use-assistant";
 import { AssistantMessages } from "@/app/assistant/assistant-messages";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 import type { ReviewAnalysisReport } from "@/lib/reviews/types";
 import { product } from "../intent/fixtures";
 

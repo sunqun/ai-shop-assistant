@@ -11,7 +11,7 @@
  */
 import { CartServiceError, QuoteServiceError, OrderServiceError } from "@/lib/domain/commerce/errors";
 import { commerceUseCases } from "@/lib/composition";
-import { assertNotTaskQuote, ShoppingTaskError } from "@/lib/shop-task/shopping-task-store";
+import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 import type {
   CartToolOutput,
   OrderToolOutput,
@@ -175,7 +175,7 @@ export async function callCommerceTool(
         return { ok: false, error: { code: "MCP_INVALID_ARGUMENTS", message: "AI 下单参数无效。" } };
       }
       // 购物任务模式下必须通过任务确认下单，禁止绕过任务直接提交。
-      await assertNotTaskQuote(context.userid, input.quoteId);
+      await commerceUseCases.assertNotTaskQuote(context.userid, input.quoteId);
       return { ok: true, data: await commerceUseCases.submitOrder({ ...input, userid: context.userid, mcpAuthorized: context.mcpAuthorized }) };
     }
 

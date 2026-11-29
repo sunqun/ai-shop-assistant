@@ -12,6 +12,7 @@ import { createCommerceUseCases } from "@/lib/application/commerce/use-cases";
 import { cartUseCases } from "@/lib/composition/cart";
 import { quoteUseCases } from "@/lib/composition/quotes";
 import { orderSubmissionUseCases } from "@/lib/composition/orders";
+import { shoppingTaskQuoteGuard } from "@/lib/infrastructure/repositories/shopping-task-repository";
 import { createAssistantSearchUseCase } from "@/lib/application/assistant/search-products";
 import { assistantSearchDependencies } from "@/lib/infrastructure/assistant/search-products-agent";
 import { createAssistantMessageUseCase } from "@/lib/application/assistant/handle-message";
@@ -43,6 +44,7 @@ export const commerceUseCases = createCommerceUseCases({
   reconcile: cartUseCases.reconcile,
   quote: quoteUseCases.quote,
   submitOrder: orderSubmissionUseCases.submitAiOrder,
+  taskQuoteGuard: shoppingTaskQuoteGuard,
 });
 
 export const assistantSearchUseCase = createAssistantSearchUseCase(assistantSearchDependencies);

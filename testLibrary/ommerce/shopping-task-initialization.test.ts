@@ -7,7 +7,7 @@ vi.mock("@/lib/auth/auth-server", () => ({ readSession: mocks.session }));
 vi.mock("@/lib/repository/db", () => ({
   getDbPool: () => ({ query: mocks.query }),
 }));
-vi.mock("@/lib/shop-task/shopping-task-service", () => ({ createShoppingTask: vi.fn() }));
+vi.mock("@/lib/composition/shopping-task", () => ({ createShoppingTask: vi.fn() }));
 
 import { GET } from "@/app/api/v1/assistant/tasks/route";
 

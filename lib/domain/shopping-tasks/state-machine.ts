@@ -3,8 +3,8 @@ import {
   CANCELLABLE_PHASES,
   TERMINAL_PHASES,
   type ShoppingTask,
-} from "@/lib/shop-task/shopping-task-types";
-import type { TaskRecord } from "./types";
+  type TaskRecord,
+} from "./types";
 
 export function isOperationStale(task: TaskRecord): boolean {
   return (
