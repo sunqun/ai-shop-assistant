@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { getUserCart } from "@/lib/repository/cart-service";
+import { cartUseCases } from "@/lib/composition/cart";
 
 export const runtime = "nodejs";
 
@@ -13,7 +13,7 @@ export async function GET() {
       { status: 401 }
     );
   try {
-    return NextResponse.json(await getUserCart(session.userid, "WEB"));
+    return NextResponse.json(await cartUseCases.getUserCart(session.userid, "WEB"));
   } catch (error) {
     console.error("cart read failed", error instanceof Error ? error.message : "unknown error");
     return NextResponse.json(

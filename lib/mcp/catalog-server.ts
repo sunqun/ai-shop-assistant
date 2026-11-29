@@ -1,4 +1,4 @@
-import { searchCatalogProducts, searchShoppingProducts } from "@/lib/catalog";
+import { catalogUseCases } from "@/lib/composition/catalog";
 import { readProductReviewSnapshot } from "@/lib/catalog/reviews";
 import type { ProductReviewsToolOutput } from "./types";
 import type {
@@ -36,8 +36,8 @@ export async function callCatalogTool(
     if (input.includeAlternatives !== undefined && typeof input.includeAlternatives !== "boolean")
       return { ok: false, error: { code: "MCP_INVALID_ARGUMENTS", message: "候选查询参数无效。" } };
     const data = input.includeAlternatives
-      ? await searchShoppingProducts(input.intent)
-      : await searchCatalogProducts(input.intent, input.pageSize, input.cursor);
+      ? await catalogUseCases.searchForShopping(input.intent)
+      : await catalogUseCases.search(input.intent, input.pageSize, input.cursor);
     return { ok: true, data };
   } catch (error) {
     console.error(

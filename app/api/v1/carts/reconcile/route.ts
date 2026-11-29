@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { CartServiceError, reconcileCart } from "@/lib/repository/cart-service";
+import { cartUseCases } from "@/lib/composition/cart";
+import { CartServiceError } from "@/lib/domain/commerce/errors";
 import { readSession } from "@/lib/auth/auth-server";
 
 export const runtime = "nodejs";
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
 
   try {
     return NextResponse.json(
-      await reconcileCart({
+      await cartUseCases.reconcile({
         userid: session.userid,
         items: body.items,
         idempotencyKey: body.idempotencyKey,

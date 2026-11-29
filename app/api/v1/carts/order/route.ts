@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { OrderServiceError, submitWebOrder } from "@/lib/repository/order-service";
+import { orderSubmissionUseCases } from "@/lib/composition/orders";
+import { OrderServiceError } from "@/lib/domain/commerce/errors";
 
 export const runtime = "nodejs";
 
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
   }
   try {
     return NextResponse.json(
-      await submitWebOrder({
+      await orderSubmissionUseCases.submitWebOrder({
         userid: session.userid,
         cartVersion: body.cartVersion as number,
         quoteId: body.quoteId,

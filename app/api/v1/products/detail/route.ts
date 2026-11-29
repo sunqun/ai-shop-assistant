@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getCatalogProduct, listProductReviews } from "@/lib/catalog";
+import { catalogUseCases } from "@/lib/composition/catalog";
+import { listProductReviews } from "@/lib/catalog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
   const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get("pageSize")) || 20));
 
   try {
-    const product = await getCatalogProduct(productId);
+    const product = await catalogUseCases.get(productId);
     if (!product) {
       return NextResponse.json(
         { code: "PRODUCT_NOT_FOUND", message: "商品不存在。" },

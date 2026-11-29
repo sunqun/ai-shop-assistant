@@ -9,9 +9,9 @@ import { userRepository } from "@/lib/infrastructure/repositories/user-repositor
 import { paymentLinkRepository } from "@/lib/infrastructure/repositories/payment-link-repository";
 import { createPaymentLinkUseCases } from "@/lib/application/payment-links/use-cases";
 import { createCommerceUseCases } from "@/lib/application/commerce/use-cases";
-import { reconcileCart } from "@/lib/repository/cart-service";
-import { quoteCart } from "@/lib/repository/quote-service";
-import { submitAiOrder } from "@/lib/repository/order-service";
+import { cartUseCases } from "@/lib/composition/cart";
+import { quoteUseCases } from "@/lib/composition/quotes";
+import { orderSubmissionUseCases } from "@/lib/composition/orders";
 import { createAssistantSearchUseCase } from "@/lib/application/assistant/search-products";
 import { assistantSearchAgentAdapter } from "@/lib/infrastructure/assistant/search-products-agent";
 import { createAssistantMessageUseCase } from "@/lib/application/assistant/handle-message";
@@ -40,9 +40,9 @@ export const authUseCases = {
 export const paymentLinkUseCases = createPaymentLinkUseCases(paymentLinkRepository);
 
 export const commerceUseCases = createCommerceUseCases({
-  reconcile: reconcileCart,
-  quote: quoteCart,
-  submitOrder: submitAiOrder,
+  reconcile: cartUseCases.reconcile,
+  quote: quoteUseCases.quote,
+  submitOrder: orderSubmissionUseCases.submitAiOrder,
 });
 
 export const assistantSearchUseCase = createAssistantSearchUseCase(assistantSearchAgentAdapter);

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { listUserOrders } from "@/lib/repository/order-service";
+import { orderQueryUseCases } from "@/lib/composition/orders";
 
 export const runtime = "nodejs";
 
@@ -14,7 +14,7 @@ export async function GET() {
     );
   try {
     return NextResponse.json(
-      { orders: await listUserOrders(session.userid) },
+      { orders: await orderQueryUseCases.listUserOrders(session.userid) },
       { headers: { "cache-control": "no-store" } }
     );
   } catch (error) {

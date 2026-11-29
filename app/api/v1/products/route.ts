@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { getCatalogProducts, listProductPage, ProductPageError } from "@/lib/catalog";
-import type { ProductListFilter } from "@/lib/catalog";
+import { catalogUseCases } from "@/lib/composition/catalog";
+import { ProductPageError } from "@/lib/catalog";
+import type { ProductListFilter } from "@/lib/catalog/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,9 +23,9 @@ export async function GET(request: Request) {
       const productIds = [...new Set(ids.split(","))];
       if (!productIds.length || productIds.length > 100 || productIds.some((id) => !/^[A-Za-z0-9._-]{1,100}$/u.test(id)))
         return NextResponse.json({ code: "INVALID_PRODUCT_IDS", message: "商品编号无效。" }, { status: 400 });
-      return NextResponse.json({ products: [...(await getCatalogProducts(productIds)).values()], nextCursor: null });
+      return NextResponse.json({ products: [...(await catalogUseCases.getMany(productIds)).values()], nextCursor: null });
     }
-    return NextResponse.json(await listProductPage({ categoryId, keyword, sort: sort as ProductListFilter["sort"] }, pageSize, cursor));
+    return NextResponse.json(await catalogUseCases.listPage({ categoryId, keyword, sort: sort as ProductListFilter["sort"] }, pageSize, cursor));
   } catch (error) {
     if (error instanceof ProductPageError)
       return NextResponse.json({ code: error.message, message: "商品分页已失效，请重新加载。" }, { status: 400 });

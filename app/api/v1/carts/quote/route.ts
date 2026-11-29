@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { QuoteServiceError, quoteCart } from "@/lib/repository/quote-service";
+import { quoteUseCases } from "@/lib/composition/quotes";
+import { QuoteServiceError } from "@/lib/domain/commerce/errors";
 import { readSession } from "@/lib/auth/auth-server";
 
 export const runtime = "nodejs";
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
       new Set(body.selectedSkuIds).size !== body.selectedSkuIds.length))
     return errorResponse(400, "INVALID_CART_SELECTION", "请勾选有效的购物车商品。");
   try {
-    return NextResponse.json(await quoteCart({ userid: session.userid, cartVersion: body.cartVersion as number, expectedSource: "WEB", selectedSkuIds: body.selectedSkuIds as string[] | undefined }));
+    return NextResponse.json(await quoteUseCases.quote({ userid: session.userid, cartVersion: body.cartVersion as number, expectedSource: "WEB", selectedSkuIds: body.selectedSkuIds as string[] | undefined }));
   } catch (error) {
     if (error instanceof QuoteServiceError) {
       const status = error.code === "CART_NOT_FOUND" ? 404 : ["CART_CHANGED", "CART_RESERVATION_EXPIRED", "OUT_OF_STOCK"].includes(error.code) ? 409 : error.code === "PRICING_CATALOG_UNAVAILABLE" ? 503 : 400;

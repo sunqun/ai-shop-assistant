@@ -2,9 +2,9 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { getCatalogProduct } from "@/lib/catalog";
 import { getDbPool } from "@/lib/repository/db";
-import { reconcileCart } from "@/lib/repository/cart-service";
-import { quoteCart } from "@/lib/repository/quote-service";
-import { submitAiOrder } from "@/lib/repository/order-service";
+import { cartRepository } from "@/lib/infrastructure/cart/cart-repository";
+import { quoteRepository } from "@/lib/infrastructure/quotes/quote-repository";
+import { orderSubmissionRepository } from "@/lib/infrastructure/orders/order-submission-repository";
 import { PaymentLinkError } from "@/lib/domain/payment-links/errors";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
@@ -214,7 +214,7 @@ export async function submitPaymentLinkOrder(input: {
     const row = await readLinkForUpdate(connection, input.token);
     if (!row) throw new PaymentLinkError("PAYMENT_LINK_NOT_FOUND");
     const link = { view: await toView(row), ownerId: String(row.userid) };
-    const cart = await reconcileCart({
+    const cart = await cartRepository.reconcile({
       userid: link.ownerId,
       items: [{ id: link.view.product.id, quantity: link.view.quantity }],
       idempotencyKey: `link-reconcile-${input.idempotencyKey}`,
@@ -222,12 +222,12 @@ export async function submitPaymentLinkOrder(input: {
     });
     if (cart.fullyOutOfStock || !cart.allocations.some((item) => item.allocatedQuantity > 0))
       throw new PaymentLinkError("OUT_OF_STOCK");
-    const quote = await quoteCart({
+    const quote = await quoteRepository.quote({
       userid: link.ownerId,
       cartVersion: cart.cartVersion,
       expectedSource: "AI",
     });
-    const order = await submitAiOrder({
+    const order = await orderSubmissionRepository.submitAiOrder({
       userid: link.ownerId,
       cartVersion: cart.cartVersion,
       quoteId: quote.quote.quoteId,

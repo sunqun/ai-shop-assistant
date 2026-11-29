@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getCatalogProduct, listProductReviews } from "@/lib/catalog";
+import { catalogUseCases } from "@/lib/composition/catalog";
+import { listProductReviews } from "@/lib/catalog";
 import { getProductReview } from "@/lib/catalog/reviews";
 
 export const runtime = "nodejs";
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
   );
   const cursor = url.searchParams.get("cursor") || undefined;
   try {
-    if (!(await getCatalogProduct(productId))) {
+    if (!(await catalogUseCases.get(productId))) {
       return NextResponse.json(
         { code: "PRODUCT_NOT_FOUND", message: "商品不存在。" },
         { status: 404 }
