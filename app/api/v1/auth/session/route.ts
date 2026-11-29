@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { findUserById } from "@/lib/auth/user-repository";
+import { authUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 
@@ -8,7 +8,7 @@ export async function GET() {
   const session = await readSession();
   if (!session) return NextResponse.json({ user: null });
   try {
-    const user = await findUserById(session.userid);
+    const user = await authUseCases.getCurrentUser(session.userid);
     if (!user) return NextResponse.json({ user: null });
     return NextResponse.json({
       user: { userid: user.userid, username: user.username, isAuthorized: user.isAuthorized },

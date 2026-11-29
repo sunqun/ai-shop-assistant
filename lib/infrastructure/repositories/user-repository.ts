@@ -1,13 +1,7 @@
 import type { RowDataPacket } from "mysql2/promise";
 import { randomUUID } from "node:crypto";
 import { getDbPool } from "@/lib/repository/db";
-
-export type UserRecord = {
-  userid: string;
-  username: string;
-  passwordHash: string;
-  isAuthorized: boolean;
-};
+import type { UserRepository, UserRecord } from "@/lib/ports/repositories/user-repository";
 
 type UserRow = RowDataPacket & {
   userid: string;
@@ -25,7 +19,7 @@ function mapUser(row: UserRow): UserRecord {
   };
 }
 
-export async function findUserByUsername(username: string): Promise<UserRecord | null> {
+async function findByUsername(username: string): Promise<UserRecord | null> {
   const [rows] = await getDbPool().execute<UserRow[]>(
     "SELECT userid, username, password_hash, is_authorized FROM users WHERE username = ? LIMIT 1",
     [username]
@@ -33,7 +27,7 @@ export async function findUserByUsername(username: string): Promise<UserRecord |
   return rows.length ? mapUser(rows[0]) : null;
 }
 
-export async function findUserById(userid: string): Promise<UserRecord | null> {
+async function findById(userid: string): Promise<UserRecord | null> {
   const [rows] = await getDbPool().execute<UserRow[]>(
     "SELECT userid, username, password_hash, is_authorized FROM users WHERE userid = ? LIMIT 1",
     [userid]
@@ -41,26 +35,27 @@ export async function findUserById(userid: string): Promise<UserRecord | null> {
   return rows.length ? mapUser(rows[0]) : null;
 }
 
-export async function createUser(
+async function create(
   username: string,
   passwordHash: string,
-  authorizationConsent = false
+  authorizationConsent: boolean
 ): Promise<UserRecord> {
   const userid = randomUUID();
   await getDbPool().execute(
     "INSERT INTO users (userid, username, password_hash, is_authorized) VALUES (?, ?, ?, ?)",
     [userid, username, passwordHash, authorizationConsent]
   );
-  const user = await findUserById(userid);
+  const user = await findById(userid);
   if (!user) throw new Error("created user could not be loaded");
   return user;
 }
 
-export async function authorizeUser(userid: string): Promise<UserRecord | null> {
-  const pool = getDbPool();
-  await pool.execute(
+async function authorize(userid: string): Promise<UserRecord | null> {
+  await getDbPool().execute(
     "UPDATE users SET is_authorized = TRUE WHERE userid = ? AND is_authorized = FALSE",
     [userid]
   );
-  return findUserById(userid);
+  return findById(userid);
 }
+
+export const userRepository: UserRepository = { findByUsername, findById, create, authorize };

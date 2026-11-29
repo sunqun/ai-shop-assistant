@@ -30,7 +30,7 @@ export async function addToCart(
   // 如果商品数量超过最大数量，设置商品数量为最大数量
   const cartResult = await fetchCartRequest();
   if (!cartResult.success) {
-    return { success: false, errorMsg: cartResult.errorMsg };
+    return cartResult;
   }
   const cart = cartResult.data;
   const current = cart.items.map((entry) => ({
@@ -42,7 +42,7 @@ export async function addToCart(
   // 合并商品后，更新购物车
   const result = await reconcileCartRequest(merged.items);
   if (!result.success) {
-    return { success: false, errorMsg: result.errorMsg };
+    return result;
   }
   return { success: true, data: { reachedLimit: merged.reachedLimit } };
 }

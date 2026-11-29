@@ -22,7 +22,7 @@ export function getProductDetailRequest(productId: string): Promise<RequestResul
 /** 获取支付短链列表 */
 export async function listPaymentLinksRequest(): Promise<RequestResult<PaymentLinkView[]>> {
   const result = await request<{ links?: PaymentLinkView[] }>("/api/v1/assistant/payment-links");
-  if (!result.success) return { success: false, errorMsg: result.errorMsg };
+  if (!result.success) return result;
   return { success: true, data: Array.isArray(result.data.links) ? result.data.links : [] };
 }
 
@@ -33,7 +33,7 @@ export async function createPaymentLinkRequest(productId: string, quantity: numb
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ productId, quantity }),
   });
-  if (!result.success) return { success: false, errorMsg: result.errorMsg };
+  if (!result.success) return result;
   return { success: true, data: result.data.link };
 }
 

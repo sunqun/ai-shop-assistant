@@ -68,7 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       authorizationConsent: boolean
     ): Promise<RequestResult<AuthUser>> => {
       const result = await loginRequest(username, password, authorizationConsent);
-      if (!result.success) return { success: false, errorMsg: result.errorMsg };
+      if (!result.success) return result;
       setUser(result.data.user);
       setLoginOpen(false);
       resumePendingAuthRetry();
@@ -90,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         confirmPassword,
         authorizationConsent
       );
-      if (!result.success) return { success: false, errorMsg: result.errorMsg };
+      if (!result.success) return result;
       setUser(result.data.user);
       setLoginOpen(false);
       resumePendingAuthRetry();
@@ -107,7 +107,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const authorize = useCallback(async (): Promise<RequestResult<AuthUser>> => {
     const result = await authorizeRequest();
-    if (!result.success) return { success: false, errorMsg: result.errorMsg };
+    if (!result.success) return result;
     setUser(result.data.user);
     return { success: true, data: result.data.user };
   }, []);

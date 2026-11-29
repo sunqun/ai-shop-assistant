@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import { createUser } from "@/lib/auth/user-repository";
-import { hashPassword } from "@/lib/auth/password";
-import { assertSessionReady, setSession } from "@/lib/auth/auth-server";
+import { authUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 
@@ -36,15 +34,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "两次输入的密码不一致" }, { status: 400 });
 
   try {
-    // Validate this before inserting so a missing production secret cannot
-    // create an account that cannot receive a session.
-    assertSessionReady();
-    const user = await createUser(
+    const user = await authUseCases.register(
       username,
-      await hashPassword(password),
+      password,
       body.authorizationConsent === true
     );
-    await setSession(user.userid);
     return NextResponse.json(
       {
         user: { userid: user.userid, username: user.username, isAuthorized: user.isAuthorized },

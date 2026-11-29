@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import { setSession } from "@/lib/auth/auth-server";
-import { verifyPassword } from "@/lib/auth/password";
-import { findUserByUsername, authorizeUser } from "@/lib/auth/user-repository";
+import { authUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 
@@ -18,21 +16,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "请输入用户名和密码" }, { status: 400 });
 
   try {
-    const user = await findUserByUsername(username);
-    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    const user = await authUseCases.login(
+      username,
+      password,
+      body.authorizationConsent === true
+    );
+    if (!user) {
       return NextResponse.json(
         { code: "INVALID_CREDENTIALS", error: "用户名或密码错误" },
         { status: 400 }
       );
     }
-    const consent = body.authorizationConsent === true;
-    const currentUser = consent && !user.isAuthorized ? await authorizeUser(user.userid) : user;
-    await setSession(user.userid);
     return NextResponse.json({
       user: {
         userid: user.userid,
         username: user.username,
-        isAuthorized: currentUser?.isAuthorized ?? user.isAuthorized,
+        isAuthorized: user.isAuthorized,
       },
     });
   } catch (error) {

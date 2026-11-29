@@ -9,12 +9,14 @@ export class ApiRequestError extends Error {
   readonly code?: string;
   /** HTTP 状态码 */
   readonly status: number;
+  readonly requestId?: string;
 
-  constructor(message: string, status: number, code?: string) {
+  constructor(message: string, status: number, code?: string, requestId?: string) {
     super(message);
     this.name = "ApiRequestError";
     this.status = status;
     this.code = code;
+    this.requestId = requestId;
   }
 }
 
@@ -60,25 +62,30 @@ export async function readApiResponse<T>(response: Response, fallback: string): 
     throw new ApiRequestError(
       message,
       response.status,
-      typeof payload.code === "string" ? payload.code : undefined
+      typeof payload.code === "string" ? payload.code : undefined,
+      typeof payload.requestId === "string" ? payload.requestId : response.headers?.get("x-request-id") ?? undefined
     );
   }
   return payload as T;
 }
 
-/** 统一请求返回结构：成功携带 data，失败携带 errorMsg */
+/** 保留 errorMsg 兼容既有调用方，失败时透传已有的错误码、状态和追踪标识。 */
 export type RequestResult<T> =
   | { success: true; data: T }
-  | { success: false; errorMsg: string; data?: T };
+  | { success: false; errorMsg: string; code?: string; status?: number; requestId?: string };
 
-type RequestOptions = { retryOnUnauthorized?: boolean };
+type RequestOptions = {
+  retryOnUnauthorized?: boolean;
+  /** 默认统一 Toast；caller 接管全部最终失败，包括网络失败。 */
+  errorHandling?: "global" | "caller";
+};
 
 /**
  * 客户端 fetch 请求封装，统一返回 { success, data | errorMsg }：
  * - 成功：{ success: true, data: T }
- * - 失败（业务错误、401 取消登录、网络错误）：{ success: false, errorMsg: string }
+ * - 失败：保留 errorMsg，并透传已有的 code/status/requestId。
  * 业务请求的 401 会触发登录弹窗并自动重试；登录/注册请求关闭该行为，避免等待自身登录成功。
- * 失败时会直接调用 showToast 弹出错误提示。
+ * 最终失败默认统一 Toast；显式 errorHandling: "caller" 时不提示。
  */
 export async function request<T = unknown>(
   url: string,
@@ -96,7 +103,10 @@ export async function request<T = unknown>(
     return { success: true, data };
   } catch (error) {
     const errorMsg = error instanceof ApiRequestError ? error.message : "网络请求失败";
-    showToast(errorMsg);
+    if (options.errorHandling !== "caller") showToast(errorMsg);
+    if (error instanceof ApiRequestError) {
+      return { success: false, errorMsg, code: error.code, status: error.status, requestId: error.requestId };
+    }
     return { success: false, errorMsg };
   }
 }
