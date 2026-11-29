@@ -8,6 +8,7 @@
 - 架构与规则：`rules/backend_architecture.md`、`rules/frontend_architecture.md`、`rules/security.md`、`rules/database.md`、`rules/testing.md`。涉及安全、数据库或测试的变更必须读取并遵守对应规则，现有实现不构成豁免依据。
 - 规则例外：有权人员指项目负责人或其明确指定的审批人，AI 和实现者不得自行批准例外；批准记录统一维护在 `docs/rule-approval.md`，包含批准人、涉及条款、理由、范围及期限。普通需求确认与规则例外批准需区分，不因「实现该功能」而默认豁免规则。
 - `lib/mcp/` 当前为进程内工具，不能宣称已部署远程 MCP；搜索会话为内存状态，购物任务为数据库持久化，两者恢复能力不同。
+- 代码实现完成之后不需要生成/改动任何文档
 
 ## 文档
 
