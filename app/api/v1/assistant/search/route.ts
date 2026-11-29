@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { makeIntentSummary } from "@/lib/intent";
-import { searchProductsForAgent } from "@/lib/agent/search-products-agent";
+import { assistantSearchUseCase } from "@/lib/composition";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,8 +29,12 @@ export async function POST(request: Request) {
   const sessionId =
     typeof body.sessionId === "string" && body.sessionId.length < 200 ? body.sessionId : undefined;
   try {
-    // Agent 通过工具注册表调用商品查询 MCP 工具，路由不再直接连接商品数据库服务。
-    const result = await searchProductsForAgent(body.query, pageSize, cursor, sessionId);
+    const result = await assistantSearchUseCase.search({
+      query: body.query,
+      pageSize,
+      cursor,
+      sessionId,
+    });
     if (!result.ok) {
       return NextResponse.json(
         { code: result.code, message: result.message },
@@ -41,7 +44,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       products: result.data.products,
       nextCursor: result.data.nextCursor,
-      intentSummary: result.reply ?? makeIntentSummary(result.intent),
+      intentSummary: result.intentSummary,
       routing: result.routing,
       reply: result.reply,
       sessionId: result.sessionId,

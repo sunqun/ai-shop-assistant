@@ -1,15 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import {
-  getPaymentLink,
-  PaymentLinkError,
-  submitPaymentLinkOrder,
-} from "@/lib/repository/payment-link-service";
+import { paymentLinkUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 
 function failure(error: unknown) {
-  const code = error instanceof PaymentLinkError ? error.code : "PAYMENT_LINK_UNAVAILABLE";
+  const code = error instanceof Error && "code" in error && typeof error.code === "string" ? error.code : "PAYMENT_LINK_UNAVAILABLE";
   const requestId = randomUUID();
   const statuses: Record<string, number> = {
     PAYMENT_LINK_NOT_FOUND: 404,
@@ -34,7 +30,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const token = url.searchParams.get("token")?.trim() ?? "";
   try {
-    const result = await getPaymentLink(token);
+    const result = await paymentLinkUseCases.get(token);
     return NextResponse.json({ link: result.view });
   } catch (error) {
     return failure(error);
@@ -57,10 +53,13 @@ export async function POST(request: Request) {
       typeof body.token !== "string" ||
       typeof body.paymentPassword !== "string" ||
       typeof body.idempotencyKey !== "string"
-    )
-      throw new PaymentLinkError("INVALID_PAYMENT_LINK_ORDER");
+    ) {
+      const error = new Error("INVALID_PAYMENT_LINK_ORDER");
+      Object.assign(error, { code: "INVALID_PAYMENT_LINK_ORDER" });
+      throw error;
+    }
     return NextResponse.json(
-      await submitPaymentLinkOrder({
+      await paymentLinkUseCases.submitOrder({
         token: body.token,
         paymentPassword: body.paymentPassword,
         idempotencyKey: body.idempotencyKey,

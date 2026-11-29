@@ -6,6 +6,7 @@ import { calculateBestQuote, lineSubtotalMinor } from "@/lib/pricing-domain";
 import { getCatalogProducts } from "@/lib/catalog";
 import type { QuoteToolOutput } from "@/lib/mcp/types";
 import { promotionAAvailable, promotionCEligible } from "./promotion-eligibility";
+import { QuoteServiceError } from "@/lib/domain/commerce/errors";
 
 type CartRow = RowDataPacket & {
   cart_id: string;
@@ -23,11 +24,7 @@ type CartItemRow = RowDataPacket & {
 };
 
 // 报价服务统一抛出的业务错误，code 用于上层映射为具体响应。
-export class QuoteServiceError extends Error {
-  constructor(public readonly code: string) {
-    super(code);
-  }
-}
+export { QuoteServiceError } from "@/lib/domain/commerce/errors";
 
 // 将数据库返回的日期字段统一解析为 Date，空值或非法日期返回 null。
 function asDate(value: Date | string | null) {

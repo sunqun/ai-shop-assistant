@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { deletePaymentLink, PaymentLinkError } from "@/lib/repository/payment-link-service";
+import { paymentLinkUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 
@@ -17,10 +17,10 @@ export async function DELETE(
     );
   try {
     const { linkId } = await params;
-    await deletePaymentLink(session.userid, linkId);
+    await paymentLinkUseCases.delete(session.userid, linkId);
     return new Response(null, { status: 204 });
   } catch (error) {
-    const code = error instanceof PaymentLinkError ? error.code : "PAYMENT_LINK_UNAVAILABLE";
+    const code = error instanceof Error && "code" in error && typeof error.code === "string" ? error.code : "PAYMENT_LINK_UNAVAILABLE";
     return NextResponse.json(
       {
         code,

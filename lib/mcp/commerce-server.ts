@@ -9,9 +9,8 @@
  * 本层负责统一做入参校验、错误归一化，并转发到底层业务服务；
  * 不直接访问数据库，保证 MCP 边界与业务逻辑解耦。
  */
-import { reconcileCart, CartServiceError } from "@/lib/repository/cart-service";
-import { quoteCart, QuoteServiceError } from "@/lib/repository/quote-service";
-import { submitAiOrder, OrderServiceError } from "@/lib/repository/order-service";
+import { CartServiceError, QuoteServiceError, OrderServiceError } from "@/lib/domain/commerce/errors";
+import { commerceUseCases } from "@/lib/composition";
 import { assertNotTaskQuote, ShoppingTaskError } from "@/lib/shop-task/shopping-task-store";
 import type {
   CartToolOutput,
@@ -141,7 +140,7 @@ export async function callCommerceTool(
       }
       return {
         ok: true,
-        data: await reconcileCart({ ...input, userid: context.userid, source: "AI" }),
+        data: await commerceUseCases.reconcile({ ...input, userid: context.userid, source: "AI" }),
       };
     }
 
@@ -158,7 +157,7 @@ export async function callCommerceTool(
       }
       return {
         ok: true,
-        data: await quoteCart({ ...input, userid: context.userid, expectedSource: "AI", shoppingTaskId: context.shoppingTaskId, mcpAuthorized: context.mcpAuthorized }),
+        data: await commerceUseCases.quote({ ...input, userid: context.userid, expectedSource: "AI", shoppingTaskId: context.shoppingTaskId, mcpAuthorized: context.mcpAuthorized }),
       };
     }
 
@@ -177,7 +176,7 @@ export async function callCommerceTool(
       }
       // 购物任务模式下必须通过任务确认下单，禁止绕过任务直接提交。
       await assertNotTaskQuote(context.userid, input.quoteId);
-      return { ok: true, data: await submitAiOrder({ ...input, userid: context.userid, mcpAuthorized: context.mcpAuthorized }) };
+      return { ok: true, data: await commerceUseCases.submitOrder({ ...input, userid: context.userid, mcpAuthorized: context.mcpAuthorized }) };
     }
 
     // 兜底：未匹配任何已注册工具（正常情况下由上方白名单提前拦截，此处仅作安全收口）。

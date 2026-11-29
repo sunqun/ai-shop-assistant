@@ -1,4 +1,4 @@
-import { createPaymentLink, PaymentLinkError } from "@/lib/repository/payment-link-service";
+import { paymentLinkUseCases } from "@/lib/composition";
 import type {
   CreatePaymentLinkToolInput,
   CreatePaymentLinkToolOutput,
@@ -30,9 +30,9 @@ export async function callPaymentLinkTool(
     return { ok: false, error: { code: "MCP_INVALID_ARGUMENTS", message: "支付短链参数无效。" } };
   }
   try {
-    return { ok: true, data: await createPaymentLink({ ...input, userid: context.userid }) };
+    return { ok: true, data: await paymentLinkUseCases.create({ ...input, userid: context.userid }) };
   } catch (error) {
-    const code = error instanceof PaymentLinkError ? error.code : "PAYMENT_LINK_UNAVAILABLE";
+    const code = error instanceof Error && "code" in error && typeof error.code === "string" ? error.code : "PAYMENT_LINK_UNAVAILABLE";
     return {
       ok: false,
       error: {

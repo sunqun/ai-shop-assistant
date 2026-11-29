@@ -6,12 +6,9 @@ import { getCatalogProducts } from "@/lib/catalog";
 import { calculateBestQuote, lineSubtotalMinor, toMinor } from "@/lib/pricing-domain";
 import { promotionAAvailable, promotionCEligible } from "./promotion-eligibility";
 import type { OrderToolOutput, WebOrderToolOutput } from "@/lib/mcp/types";
+import { OrderServiceError } from "@/lib/domain/commerce/errors";
 
-export class OrderServiceError extends Error {
-  constructor(public readonly code: string) {
-    super(code);
-  }
-}
+export { OrderServiceError } from "@/lib/domain/commerce/errors";
 
 type CartRow = RowDataPacket & {
   cart_id: string;

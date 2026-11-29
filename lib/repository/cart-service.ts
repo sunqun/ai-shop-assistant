@@ -3,6 +3,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { getDbPool } from "@/lib/repository/db";
 import { allocateCartLines, normalizeCartLines, type StockBalance } from "@/lib/inventory-domain";
 import { deriveUserCartId } from "@/lib/repository/cart-session";
+import { CartServiceError } from "@/lib/domain/commerce/errors";
 
 export type CartSource = "WEB" | "AI";
 export type CartMutationItem = { id?: unknown; quantity?: unknown };
@@ -47,11 +48,7 @@ export type ReconcileCartResult = {
 
 type InventoryRow = RowDataPacket & { sku_id: string; on_hand: number; reserved: number };
 
-export class CartServiceError extends Error {
-  constructor(public readonly code: string) {
-    super(code);
-  }
-}
+export { CartServiceError } from "@/lib/domain/commerce/errors";
 
 // 合并购物车
 export async function reconcileCart(input: ReconcileCartInput): Promise<ReconcileCartResult> {

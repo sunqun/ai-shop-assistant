@@ -59,8 +59,8 @@ export type SubmitOrderToolInput = {
 };
 export type CreatePaymentLinkToolInput = { productId: string; quantity: number };
 export type CreatePaymentLinkToolOutput =
-  import("@/lib/repository/payment-link-service").PaymentLinkView;
-export type CartToolOutput = import("@/lib/repository/cart-service").ReconcileCartResult;
+  import("@/lib/application/payment-links/types").PaymentLinkView;
+export type CartToolOutput = import("@/lib/application/commerce/types").ReconcileCartResult;
 export type QuoteToolOutput = {
   quote: {
     quoteId: string;

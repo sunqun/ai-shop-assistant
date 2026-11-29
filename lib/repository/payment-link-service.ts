@@ -5,6 +5,7 @@ import { getDbPool } from "@/lib/repository/db";
 import { reconcileCart } from "@/lib/repository/cart-service";
 import { quoteCart } from "@/lib/repository/quote-service";
 import { submitAiOrder } from "@/lib/repository/order-service";
+import { PaymentLinkError } from "@/lib/domain/payment-links/errors";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
@@ -20,11 +21,7 @@ type LinkRow = RowDataPacket & {
   created_at: Date | string;
 };
 
-export class PaymentLinkError extends Error {
-  constructor(public readonly code: string) {
-    super(code);
-  }
-}
+export { PaymentLinkError } from "@/lib/domain/payment-links/errors";
 
 export type PaymentLinkView = {
   linkId: string;

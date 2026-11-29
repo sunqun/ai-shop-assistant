@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { listPaymentLinks, PaymentLinkError } from "@/lib/repository/payment-link-service";
+import { paymentLinkUseCases } from "@/lib/composition";
 import { callCreatePaymentLinkTool } from "@/lib/mcp/tool-calls";
 
 export const runtime = "nodejs";
@@ -11,7 +11,7 @@ function errorResponse(status: number, code: string, message: string) {
 }
 
 function mapError(error: unknown) {
-  const code = error instanceof PaymentLinkError ? error.code : "PAYMENT_LINK_UNAVAILABLE";
+  const code = error instanceof Error && "code" in error && typeof error.code === "string" ? error.code : "PAYMENT_LINK_UNAVAILABLE";
   const status = code === "UNAUTHENTICATED" ? 401 : code === "PAYMENT_LINK_NOT_FOUND" ? 404 : 400;
   const messages: Record<string, string> = {
     UNAUTHENTICATED: "请先登录后生成支付短链。",
@@ -26,7 +26,7 @@ export async function GET() {
   const session = await readSession();
   if (!session) return errorResponse(401, "UNAUTHENTICATED", "请先登录后查看支付短链。");
   try {
-    return NextResponse.json({ links: await listPaymentLinks(session.userid) });
+    return NextResponse.json({ links: await paymentLinkUseCases.list(session.userid) });
   } catch (error) {
     return mapError(error);
   }
@@ -42,8 +42,11 @@ export async function POST(request: Request) {
     return errorResponse(400, "INVALID_JSON", "请求格式无效。");
   }
   try {
-    if (!body || typeof body.productId !== "string" || !Number.isSafeInteger(body.quantity))
-      throw new PaymentLinkError("INVALID_PAYMENT_LINK_REQUEST");
+    if (!body || typeof body.productId !== "string" || !Number.isSafeInteger(body.quantity)) {
+      const error = new Error("INVALID_PAYMENT_LINK_REQUEST");
+      Object.assign(error, { code: "INVALID_PAYMENT_LINK_REQUEST" });
+      throw error;
+    }
     const result = await callCreatePaymentLinkTool(
       { productId: body.productId, quantity: body.quantity as number },
       { userid: session.userid }

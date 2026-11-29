@@ -6,6 +6,14 @@ import { authorizeUser } from "@/lib/application/auth/authorize-user";
 import { assertSessionReady, setSession } from "@/lib/auth/auth-server";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { userRepository } from "@/lib/infrastructure/repositories/user-repository";
+import { paymentLinkRepository } from "@/lib/infrastructure/repositories/payment-link-repository";
+import { createPaymentLinkUseCases } from "@/lib/application/payment-links/use-cases";
+import { createCommerceUseCases } from "@/lib/application/commerce/use-cases";
+import { reconcileCart } from "@/lib/repository/cart-service";
+import { quoteCart } from "@/lib/repository/quote-service";
+import { submitAiOrder } from "@/lib/repository/order-service";
+import { createAssistantSearchUseCase } from "@/lib/application/assistant/search-products";
+import { assistantSearchAgentAdapter } from "@/lib/infrastructure/assistant/search-products-agent";
 
 export const authUseCases = {
   login: (username: string, password: string, authorizationConsent: boolean) =>
@@ -25,3 +33,13 @@ export const authUseCases = {
   getCurrentUser: (userid: string) => getCurrentUser(userRepository, userid),
   authorizeUser: (userid: string) => authorizeUser(userRepository, userid),
 };
+
+export const paymentLinkUseCases = createPaymentLinkUseCases(paymentLinkRepository);
+
+export const commerceUseCases = createCommerceUseCases({
+  reconcile: reconcileCart,
+  quote: quoteCart,
+  submitOrder: submitAiOrder,
+});
+
+export const assistantSearchUseCase = createAssistantSearchUseCase(assistantSearchAgentAdapter);
