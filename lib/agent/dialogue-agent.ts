@@ -18,7 +18,7 @@ import {
   CANCELLABLE_PHASES,
   type ShoppingTask,
 } from "@/lib/shop-task/shopping-task-types";
-import { analyzeCurrentProductReviews } from "@/lib/reviews/analysis-service";
+import { reviewAnalysisUseCase } from "@/lib/composition/reviews";
 import type { ReviewAnalysisReport } from "@/lib/reviews/types";
 
 // 对话层一次处理的结果：回传最新任务视图、回复文案与本次采用的路由信息。
@@ -121,7 +121,7 @@ export async function handleAssistantMessage(
       };
     }
     // 使用统一识别结果，不再因消息中出现“最近/刷新”等词就重做分析。
-    const result = await analyzeCurrentProductReviews({
+    const result = await reviewAnalysisUseCase.analyze({
       userid: input.userid,
       taskId: task.taskId,
       question: input.query,
