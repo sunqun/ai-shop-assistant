@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { createLLMFromEnv } from "@/lib/llm";
 import type { Tool } from "@/lib/llm/type";
-import type { CatalogReview } from "@/lib/catalog/types";
+import type { CatalogReview } from "@/lib/domain/catalog/types";
 import type { ReviewAnalysisLLM } from "@/lib/ports/review-analysis";
 import {
   hasReviewEvidence,

@@ -1,4 +1,4 @@
-import type { CatalogProduct } from "@/lib/catalog";
+import type { CatalogProduct } from "@/lib/domain/catalog/types";
 import type { TaskQuoteSnapshot } from "@/lib/domain/shopping-tasks/types";
 import type { ShoppingTaskData } from "@/lib/domain/shopping-tasks/types";
 

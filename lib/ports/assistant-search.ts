@@ -1,4 +1,4 @@
-import type { CatalogProduct, ProductSearchIntent, ProductSearchPage } from "@/lib/catalog";
+import type { CatalogProduct, ProductSearchIntent, ProductSearchPage } from "@/lib/domain/catalog/types";
 import type { DialogueContext, IntentHistoryTurn, IntentResolution, SearchResolution, IntentRouting } from "@/lib/intent/type";
 
 export type AssistantSearchInput = {

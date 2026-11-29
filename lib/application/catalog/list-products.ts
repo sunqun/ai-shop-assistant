@@ -1,5 +1,5 @@
 import type { CatalogPort } from "@/lib/ports/catalog";
-import type { ProductListFilter } from "@/lib/catalog/types";
+import type { ProductListFilter } from "@/lib/domain/catalog/types";
 export class ProductPageError extends Error {}
 export async function listProductPage(repository: CatalogPort, filter: ProductListFilter = {}, pageSize = 20, cursor?: string) {
   if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) throw new ProductPageError("INVALID_PAGE_SIZE");

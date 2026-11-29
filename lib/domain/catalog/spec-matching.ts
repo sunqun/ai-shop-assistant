@@ -7,7 +7,7 @@
  *
  * 自由文本及否定语义统一由上层 condition-assessment 结合原文证据评估。
  */
-import type { CatalogProduct, NumericSpecConstraint, ProductSearchIntent } from "@/lib/catalog/types";
+import type { CatalogProduct, NumericSpecConstraint, ProductSearchIntent } from "@/lib/domain/catalog/types";
 import { normalizeMeasurement, readMeasurements } from "./measurement";
 import { normalizeIdentifier } from "@/lib/common/text";
 

@@ -12,7 +12,7 @@ import {
   taskView,
 } from "@/lib/composition/shopping-task-persistence";
 import type { ShoppingPreparationControl } from "@/lib/composition/shopping-preparation";
-import type { CatalogProduct } from "@/lib/catalog";
+import type { CatalogProduct } from "@/lib/domain/catalog/types";
 import type { QuoteToolOutput } from "@/lib/mcp/types";
 
 const mocks = vi.hoisted(() => ({ prepare: vi.fn(), order: vi.fn(), link: vi.fn() }));

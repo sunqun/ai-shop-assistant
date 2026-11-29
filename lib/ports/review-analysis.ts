@@ -1,4 +1,4 @@
-import type { CatalogReview, CatalogProduct } from "@/lib/catalog/types";
+import type { CatalogReview, CatalogProduct } from "@/lib/domain/catalog/types";
 import type { ReviewAnalysisReport, ReviewSnapshotPage } from "@/lib/domain/reviews/types";
 import type { ReviewObservation, ReviewQuestionContext } from "@/lib/domain/reviews/rules";
 import type { TaskRecord, ShoppingTask } from "@/lib/domain/shopping-tasks/types";

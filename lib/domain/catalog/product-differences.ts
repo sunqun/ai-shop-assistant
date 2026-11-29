@@ -6,7 +6,7 @@ import type {
   CatalogProduct,
   ProductDifference,
   ProductSearchIntent,
-} from "@/lib/catalog/types";
+} from "@/lib/domain/catalog/types";
 
 export function productDifferences(
   product: CatalogProduct,

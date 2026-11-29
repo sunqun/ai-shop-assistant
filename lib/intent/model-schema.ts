@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { ProductSearchIntent } from "@/lib/catalog";
+import type { ProductSearchIntent } from "@/lib/domain/catalog/types";
 import type { Tool } from "@/lib/llm/type";
 import { normalizeWhitespace } from "@/lib/common/text";
 import { EDITABLE_INTENT_FIELDS, MAX_TERMS } from "./type";

@@ -1,4 +1,4 @@
-import type { IntentResolution } from "@/lib/intent/type";
+import type { IntentResolution } from "./types";
 export function isSearchResolution(resolution: IntentResolution): boolean {
   return (
     ["new_search", "refine_search", "fill_slot"].includes(

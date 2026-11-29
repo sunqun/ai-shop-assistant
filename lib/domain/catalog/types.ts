@@ -60,12 +60,27 @@ export type ProductDifference = {
   status: "not_met" | "unverified";
 };
 
+export type NumericDialogueSlot = {
+  kind: "number";
+  condition: string;
+  attribute: string;
+  operator: NumericSpecConstraint["operator"];
+  unit: string;
+  question: string;
+};
+
+export type ClarificationContext = {
+  unresolvedRequired: string[];
+  unresolvedPreferences: string[];
+  pendingSlot?: NumericDialogueSlot;
+};
+
 export type ProductSearchPage = {
   products: CatalogProduct[];
   nextCursor: string | null;
   clarification?: string;
   differences?: ProductDifference[];
-  clarificationContext?: import("@/lib/intent/type").ClarificationContext;
+  clarificationContext?: ClarificationContext;
 };
 
 export type CatalogCategory = {

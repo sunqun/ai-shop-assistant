@@ -1,5 +1,5 @@
-import type { CatalogProduct, ProductDifference } from "@/lib/catalog/types";
-import type { DialogueSnapshot } from "@/lib/intent/type";
+import type { CatalogProduct, ProductDifference } from "@/lib/domain/catalog/types";
+import type { DialogueSnapshot } from "@/lib/domain/assistant/types";
 import type { ReviewAnalysisProgress, ReviewAnalysisReport } from "@/lib/domain/reviews/types";
 
 export type TaskQuoteSnapshot = {

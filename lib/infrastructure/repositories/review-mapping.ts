@@ -1,4 +1,4 @@
-import type { CatalogReview } from "@/lib/catalog/types";
+import type { CatalogReview } from "@/lib/domain/catalog/types";
 
 export type ReviewMappingInput = {
   review_id: string | number;

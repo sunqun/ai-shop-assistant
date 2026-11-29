@@ -1,4 +1,4 @@
-import type { CatalogProduct } from "@/lib/catalog/types";
+import type { CatalogProduct } from "@/lib/domain/catalog/types";
 
 export type ProductMappingInput = {
   product_id: string;

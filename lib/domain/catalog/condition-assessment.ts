@@ -1,7 +1,7 @@
-import type { CatalogProduct, ProductSearchIntent } from "@/lib/catalog/types";
+import type { CatalogProduct, ProductSearchIntent } from "@/lib/domain/catalog/types";
 import { checkLiteralCondition } from "./spec-matching";
 import { normalizeMeasurement, readMeasurements } from "./measurement";
-import type { NumericDialogueSlot } from "@/lib/intent/type";
+import type { NumericDialogueSlot } from "./types";
 // 单条条件的评估结论。
 type Verdict = "matched" | "contradicted" | "unknown";
 
@@ -12,7 +12,7 @@ export type AssessedProduct = {
   unresolvedRequired?: string[];
   unresolvedPreferences?: string[];
   pendingSlot?: NumericDialogueSlot;
-  differences?: import("@/lib/catalog/types").ProductDifference[];
+  differences?: import("@/lib/domain/catalog/types").ProductDifference[];
 };
 
 export type ConditionAssessment = { productId: string; conditionId: string; verdict: Verdict; evidence: string; slot?: { attribute: string; operator: "gte" | "lte" | "eq"; unit: string } };

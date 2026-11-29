@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { differenceHint } from "@/app/assistant/difference-hint";
 import { AssistantMessages } from "@/app/assistant/assistant-messages";
 import type { AssistantResult } from "@/app/assistant/types";
-import type { ProductDifference } from "@/lib/catalog/types";
+import type { ProductDifference } from "@/lib/domain/catalog/types";
 
 afterEach(cleanup);
 

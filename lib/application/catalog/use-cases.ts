@@ -1,6 +1,6 @@
 import type { CatalogPort, CategoryRepository, ReviewRepository } from "@/lib/ports/catalog";
 import type { CatalogAssessmentLLM } from "@/lib/ports/catalog-assessment";
-import type { ProductListFilter } from "@/lib/catalog/types";
+import type { ProductListFilter } from "@/lib/domain/catalog/types";
 import { listProductPage } from "./list-products";
 import { createCatalogSearch } from "./search-products";
 import { createConditionAssessment } from "./assess-conditions";

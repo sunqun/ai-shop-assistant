@@ -1,4 +1,4 @@
-import type { NumericSpecConstraint } from "@/lib/catalog/types";
+import type { NumericSpecConstraint } from "@/lib/domain/catalog/types";
 import { normalizeCommandText } from "@/lib/common/text";
 
 // 同一份有限词法供原话证据、补槽及目录规格读取使用；不推断商品类型或属性。

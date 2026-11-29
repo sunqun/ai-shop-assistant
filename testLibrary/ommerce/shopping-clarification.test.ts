@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
-import type { CatalogProduct } from "@/lib/catalog";
+import type { CatalogProduct } from "@/lib/domain/catalog/types";
 import { TERMINAL_PHASES } from "@/lib/domain/shopping-tasks/types";
 
 const mocks = vi.hoisted(() => ({ prepare: vi.fn(), order: vi.fn(), link: vi.fn(), task: undefined as TaskRecord | undefined }));

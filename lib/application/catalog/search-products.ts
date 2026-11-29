@@ -1,10 +1,10 @@
-import type { ProductSearchIntent, ProductSearchPage } from "@/lib/catalog/types";
+import type { ProductSearchIntent, ProductSearchPage } from "@/lib/domain/catalog/types";
 import type { CatalogPort } from "@/lib/ports/catalog";
 import type { AssessedProduct } from "@/lib/domain/catalog/condition-assessment";
 import { normalizeSearchConstraints } from "@/lib/intent/search-constraints";
 import { describeSearchClarification, matchesNumericConstraint } from "@/lib/domain/catalog/spec-matching";
 import { productDifferences } from "@/lib/domain/catalog/product-differences";
-export function createCatalogSearch(repository: CatalogPort, assess: (products: import("@/lib/catalog/types").CatalogProduct[], intent: ProductSearchIntent, retain?: boolean) => Promise<AssessedProduct[]>) {
+export function createCatalogSearch(repository: CatalogPort, assess: (products: import("@/lib/domain/catalog/types").CatalogProduct[], intent: ProductSearchIntent, retain?: boolean) => Promise<AssessedProduct[]>) {
 async function expandSearchTermGroups(terms: string[]): Promise<string[][]> {
   const uniqueTerms = [...new Set(terms.map((term) => term.trim()).filter(Boolean))].slice(0, 12);
   if (!uniqueTerms.length) return [];

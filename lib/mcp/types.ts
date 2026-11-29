@@ -37,12 +37,12 @@ export type McpToolCall<TName extends McpToolName = McpToolName> = {
 
 export type CatalogSearchToolInput = {
   includeAlternatives?: boolean;
-  intent: import("@/lib/catalog").ProductSearchIntent;
+  intent: import("@/lib/domain/catalog/types").ProductSearchIntent;
   pageSize: number;
   cursor?: string;
 };
 
-export type CatalogSearchToolOutput = import("@/lib/catalog").ProductSearchPage;
+export type CatalogSearchToolOutput = import("@/lib/domain/catalog/types").ProductSearchPage;
 export type ProductReviewsToolInput = { productId: string; pageSize: number; cursor?: string };
 export type ProductReviewsToolOutput = import("@/lib/domain/reviews/types").ReviewSnapshotPage;
 

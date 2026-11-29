@@ -1,4 +1,4 @@
-import type { CatalogProduct, CatalogReview } from "@/lib/catalog/types";
+import type { CatalogProduct, CatalogReview } from "@/lib/domain/catalog/types";
 import {
   REVIEW_LEASE_MS,
   type ReviewAnalysisProgress,

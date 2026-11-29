@@ -1,4 +1,4 @@
-import type { NumericSpecConstraint, ProductSearchIntent } from "@/lib/catalog/types";
+import type { NumericSpecConstraint, ProductSearchIntent } from "@/lib/domain/catalog/types";
 import { normalizeIdentifier, normalizeWhitespace } from "@/lib/common/text";
 import {
   isKnownMeasurementUnit,

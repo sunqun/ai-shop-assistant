@@ -1,7 +1,7 @@
 import "server-only";
 import { getDbPool } from "@/lib/repository/db";
 import type { RowDataPacket } from "mysql2/promise";
-import type { CatalogProduct, ProductListFilter, ProductSearchIntent } from "@/lib/catalog/types";
+import type { CatalogProduct, ProductListFilter, ProductSearchIntent } from "@/lib/domain/catalog/types";
 import { mapProduct } from "./product-mapping";
 import { internalRankExpr, likeTerm, PRODUCT_GROUP, PRODUCT_SELECT, type ProductRow } from "./catalog-sql";
 function buildExcludeClause(intent: ProductSearchIntent, params: Array<string | number>): string {

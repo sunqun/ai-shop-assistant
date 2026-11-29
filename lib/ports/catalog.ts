@@ -1,4 +1,4 @@
-import type { CatalogCategory, CatalogProduct, CatalogReview, ProductListFilter, ProductSearchIntent } from "@/lib/catalog/types";
+import type { CatalogCategory, CatalogProduct, CatalogReview, ProductListFilter, ProductSearchIntent } from "@/lib/domain/catalog/types";
 import type { ReviewSnapshotReader } from "@/lib/ports/review-analysis";
 export type CatalogPort = {
   get(productId: string): Promise<CatalogProduct | null>;

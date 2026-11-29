@@ -1,5 +1,5 @@
 import { normalizeIdentifier } from "@/lib/common/text";
-import type { CatalogReview, ProductSearchIntent } from "@/lib/catalog/types";
+import type { CatalogReview, ProductSearchIntent } from "@/lib/domain/catalog/types";
 import type {
   ReviewAnalysisProgress,
   ReviewAnalysisReport,
