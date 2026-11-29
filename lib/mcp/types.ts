@@ -60,13 +60,7 @@ export type SubmitOrderToolInput = {
 export type CreatePaymentLinkToolInput = { productId: string; quantity: number };
 export type CreatePaymentLinkToolOutput =
   import("@/lib/application/payment-links/types").PaymentLinkView;
-export type CartToolOutput = import("@/lib/application/commerce/types").ReconcileCartResult;
-export type QuoteToolOutput = import("@/lib/domain/shopping-tasks/types").TaskQuoteSnapshot;
-export type OrderToolOutput = import("@/lib/domain/shopping-tasks/types").TaskOrderSnapshot;
-
-export type WebOrderToolOutput = {
-  orderGroupId: string;
-  source: "WEB";
-  orders: Array<{ orderId: string }>;
-  audit: { provenance: "web"; userId: string };
-};
+export type CartToolOutput = import("@/lib/application/cart/types").ReconcileCartResult;
+export type QuoteToolOutput = import("@/lib/application/quotes/types").QuoteResult;
+export type OrderToolOutput = import("@/lib/application/orders/types").OrderResult;
+export type WebOrderToolOutput = import("@/lib/application/orders/types").WebOrderResult;

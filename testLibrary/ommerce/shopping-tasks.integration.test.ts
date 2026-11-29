@@ -17,11 +17,8 @@ import type { QuoteToolOutput } from "@/lib/mcp/types";
 
 const mocks = vi.hoisted(() => ({ prepare: vi.fn(), order: vi.fn(), link: vi.fn() }));
 vi.mock("@/lib/agent/auto-shopping", () => ({ runShoppingReAct: mocks.prepare }));
-vi.mock("@/lib/repository/order-service", async (original) => ({
-  ...(await original<object>()),
-  submitAiOrder: mocks.order,
-}));
-vi.mock("@/lib/repository/payment-link-service", () => ({ createPaymentLink: mocks.link }));
+vi.mock("@/lib/composition/orders", () => ({ orderSubmissionUseCases: { submitAiOrder: mocks.order } }));
+vi.mock("@/lib/composition/payment-links", () => ({ paymentLinkUseCases: { create: mocks.link } }));
 
 const userid = randomUUID();
 const product = {

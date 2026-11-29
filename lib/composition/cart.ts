@@ -1,5 +1,5 @@
 import "server-only";
 import { createCartUseCases } from "@/lib/application/cart/use-cases";
-import { cartRepository } from "@/lib/infrastructure/cart/cart-repository";
+import { commerceDependencies } from "./commerce-dependencies";
 
-export const cartUseCases = createCartUseCases(cartRepository);
+export const cartUseCases = createCartUseCases(commerceDependencies);

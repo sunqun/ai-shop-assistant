@@ -1,4 +1,5 @@
-export type CartSource = "WEB" | "AI";
+import type { CartSource, CartItem } from "@/lib/domain/commerce/models";
+export type { CartSource } from "@/lib/domain/commerce/models";
 export type CartMutationItem = { id?: unknown; quantity?: unknown };
 
 export type ReconcileCartInput = {
@@ -8,13 +9,7 @@ export type ReconcileCartInput = {
   source: CartSource;
 };
 
-export type UserCartItem = {
-  skuId: string;
-  productId: string;
-  requestedQuantity: number;
-  allocatedQuantity: number;
-  unavailableQuantity: number;
-};
+export type UserCartItem = CartItem;
 
 export type UserCartView = {
   cartId: string;

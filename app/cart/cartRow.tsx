@@ -1,4 +1,4 @@
-import { lineSubtotalMinor } from "@/lib/pricing-domain";
+import { lineSubtotalMinor } from "@/lib/domain/pricing/calculate-best-quote";
 import type { CartLine } from "./type";
 import { TrashIcon } from "lucide-react";
 

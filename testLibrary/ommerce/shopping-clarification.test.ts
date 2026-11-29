@@ -5,8 +5,8 @@ import { TERMINAL_PHASES } from "@/lib/domain/shopping-tasks/types";
 
 const mocks = vi.hoisted(() => ({ prepare: vi.fn(), order: vi.fn(), link: vi.fn(), task: undefined as TaskRecord | undefined }));
 vi.mock("@/lib/agent/auto-shopping", () => ({ runShoppingReAct: mocks.prepare }));
-vi.mock("@/lib/repository/order-service", async (original) => ({ ...(await original<object>()), submitAiOrder: mocks.order }));
-vi.mock("@/lib/repository/payment-link-service", () => ({ createPaymentLink: mocks.link }));
+vi.mock("@/lib/composition/orders", () => ({ orderSubmissionUseCases: { submitAiOrder: mocks.order } }));
+vi.mock("@/lib/composition/payment-links", () => ({ paymentLinkUseCases: { create: mocks.link } }));
 vi.mock("@/lib/infrastructure/repositories/shopping-task-persistence", async (original) => ({
   ...(await original<object>()),
   getTask: async () => mocks.task!,

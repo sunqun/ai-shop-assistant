@@ -1,5 +1,5 @@
 import "server-only";
 import { createQuoteUseCases } from "@/lib/application/quotes/use-cases";
-import { quoteRepository } from "@/lib/infrastructure/quotes/quote-repository";
+import { commerceDependencies } from "./commerce-dependencies";
 
-export const quoteUseCases = createQuoteUseCases(quoteRepository);
+export const quoteUseCases = createQuoteUseCases(commerceDependencies);

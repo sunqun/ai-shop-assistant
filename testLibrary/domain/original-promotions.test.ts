@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateBestQuote } from "@/lib/pricing-domain";
+import { calculateBestQuote } from "@/lib/domain/pricing/calculate-best-quote";
 
 // 折前商品金额判断门槛，A 限用一次，C 仅对话任务且在 A 满减后计算。
 describe("REQ-A/B/C: 原始优惠边界（金额单位：分）", () => {

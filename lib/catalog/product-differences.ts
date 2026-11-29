@@ -1,5 +1,5 @@
 import { normalizeIdentifier } from "@/lib/common/text";
-import { toMinor } from "@/lib/pricing-domain";
+import { toMinor } from "@/lib/domain/pricing/calculate-best-quote";
 import { matchesNumericConstraint } from "./spec-matching";
 import { normalizeMeasurement, readMeasurements } from "./measurement";
 import type {

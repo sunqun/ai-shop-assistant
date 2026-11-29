@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { allocateCartLines, normalizeCartLines } from "@/lib/inventory-domain";
-import { calculateBestQuote, lineSubtotalMinor, toMinor } from "@/lib/pricing-domain";
+import { allocateCartLines, normalizeCartLines } from "@/lib/domain/inventory/allocation";
+import { calculateBestQuote, lineSubtotalMinor, toMinor } from "@/lib/domain/pricing/calculate-best-quote";
 
 describe("inventory domain", () => {
   it("normalizes and merges duplicate cart lines", () => {
