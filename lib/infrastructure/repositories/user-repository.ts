@@ -35,6 +35,14 @@ async function findById(userid: string): Promise<UserRecord | null> {
   return rows.length ? mapUser(rows[0]) : null;
 }
 
+async function isAuthorized(userid: string): Promise<boolean> {
+  const [rows] = await getDbPool().execute<Array<RowDataPacket & { is_authorized: number | boolean }>>(
+    "SELECT is_authorized FROM users WHERE userid = ? LIMIT 1",
+    [userid]
+  );
+  return rows.length > 0 && Boolean(rows[0].is_authorized);
+}
+
 async function create(
   username: string,
   passwordHash: string,
@@ -58,4 +66,6 @@ async function authorize(userid: string): Promise<UserRecord | null> {
   return findById(userid);
 }
 
-export const userRepository: UserRepository = { findByUsername, findById, create, authorize };
+export const userRepository: UserRepository & { isAuthorized: typeof isAuthorized } = {
+  findByUsername, findById, create, authorize, isAuthorized,
+};

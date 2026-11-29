@@ -4,6 +4,7 @@
  */
 import { isEmptyIntent, makeIntentSummary, isSearchResolution, resolveAssistantIntent } from "@/lib/intent";
 import type { SearchResolution } from "@/lib/intent/type";
+import type { IntentCatalogLookup } from "@/lib/ports/intent-catalog";
 import type { AssistantMessageInput, AssistantMessageResult } from "@/lib/application/assistant/dialogue-types";
 import { createDialogueActions } from "@/lib/agent/dialogue-actions";
 import { loadDialogueRuntime } from "@/lib/agent/dialogue-context";
@@ -11,7 +12,8 @@ import { loadDialogueRuntime } from "@/lib/agent/dialogue-context";
 export type { AssistantMessageInput, AssistantMessageResult } from "@/lib/application/assistant/dialogue-types";
 
 export async function handleAssistantMessage(
-  input: AssistantMessageInput
+  input: AssistantMessageInput,
+  dependencies?: { catalog: IntentCatalogLookup }
 ): Promise<AssistantMessageResult> {
   const runtime = await loadDialogueRuntime(input);
   const { active, activeTask, task, state } = runtime;
@@ -36,7 +38,8 @@ export async function handleAssistantMessage(
   const resolution = await resolveAssistantIntent(
     input.query,
     previous && task ? [{ query: task.query, intentSummary: makeIntentSummary(previous) }] : [],
-    state
+    state,
+    dependencies
   );
   const { routing } = resolution;
   const action = routing.action;

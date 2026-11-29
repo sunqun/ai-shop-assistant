@@ -11,6 +11,7 @@ import type {
   IntentResolution,
   IntentRouting,
 } from "./type";
+import type { IntentCatalogLookup } from "@/lib/ports/intent-catalog";
 
 // 所有入口共用的搜索准入；识别出动作不代表调用方获得对应执行权限。
 export function isSearchResolution(resolution: IntentResolution): boolean {
@@ -43,7 +44,8 @@ function guardSearchConstraints(resolution: IntentResolution): IntentResolution 
 export async function resolveAssistantIntent(
   query: string, // 用户本轮原始消息
   history: IntentHistoryTurn[] = [], // 历史轮次（仅查询文本 + 意图摘要），用于指代消解
-  context?: DialogueContext // 可信任务上下文（阶段、商品、评论分析进度等）
+  context?: DialogueContext,
+  dependencies?: { catalog: IntentCatalogLookup }
 ): Promise<IntentResolution> {
   // 归一化查询文本：去首尾空白并截断到全局上限，避免超长输入拖垮解析。
   const text = query.trim().slice(0, MAX_QUERY_LENGTH);
@@ -76,7 +78,7 @@ export async function resolveAssistantIntent(
   const contextual = resolveSearchContext(text, state);
   if (contextual) return fromRouting(contextual.routing, contextual.intent, contextual.reply);
   // 3) 商品名称或别名精确匹配（在商城商品库中能唯一确定搜索词时，直接发起新搜索）；
-  const catalog = await routeExactCatalogSubject(text);
+  const catalog = await routeExactCatalogSubject(text, dependencies?.catalog);
   if (catalog) return catalog;
 
   // 4) 规则未命中时只进入一次模型解析，同时判断动作并提取本轮搜索条件。
