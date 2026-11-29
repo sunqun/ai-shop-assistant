@@ -52,14 +52,12 @@ describe("auth application use cases", () => {
     expect(users.authorize).not.toHaveBeenCalled();
   });
 
-  it("checks session readiness before creating a registered user", async () => {
+  it("creates a session after registering a user", async () => {
     const users = createUsers();
-    const assertSessionReady = vi.fn(() => undefined);
     const hashPassword = vi.fn(async () => "hashed-password");
     const setSession = vi.fn(async () => undefined);
-    await registerUser({ users, assertSessionReady, hashPassword, setSession }, "alice", "password", false);
+    await registerUser({ users, hashPassword, setSession }, "alice", "password", false);
 
-    expect(assertSessionReady).toHaveBeenCalledOnce();
     expect(users.create).toHaveBeenCalledWith("alice", "hashed-password", false);
     expect(setSession).toHaveBeenCalledWith(user.userid);
   });

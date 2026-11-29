@@ -3,7 +3,6 @@ import type { UserRepository, UserRecord } from "@/lib/ports/repositories/user-r
 export type RegisterDependencies = {
   users: UserRepository;
   hashPassword: (password: string) => Promise<string>;
-  assertSessionReady: () => void;
   setSession: (userid: string) => Promise<void>;
 };
 
@@ -13,7 +12,6 @@ export async function registerUser(
   password: string,
   authorizationConsent: boolean
 ): Promise<UserRecord> {
-  dependencies.assertSessionReady();
   const user = await dependencies.users.create(
     username,
     await dependencies.hashPassword(password),

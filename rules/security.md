@@ -13,15 +13,15 @@
 ## 1. 密钥与配置
 
 - 服务端密钥和配置只从服务端 `process.env` 读取，不得进入 `NEXT_PUBLIC_*`、客户端 bundle 或浏览器。
-- 必需密钥（如 `AUTH_SESSION_SECRET`、`MCP_AUTH_TOKEN`、数据库凭据）缺失时启动或使用时即报错（fail-closed），不用空值或弱默认值继续运行。
+- 必需密钥（如 `CART_SESSION_SECRET`、`MCP_AUTH_TOKEN`、数据库凭据）缺失时启动或使用时即报错（fail-closed），不用空值或弱默认值继续运行。
 - 不提交 `.env*` 私密文件；示例只用占位值。
 - 数据库连接串与单独字段（`MYSQL_URL` / `DATABASE_URL` 或 `MYSQL_HOST` 等）由唯一入口解析，解析失败明确报错，不回退到不安全默认。
 - 服务端模块用 `server-only` 等方式保护，防止通过错误 import 进入客户端 bundle。
 
 ## 2. 身份认证
 
-- 会话使用服务端签名、`httpOnly` 的 Cookie（`ai_shop_session`），`sameSite=lax`，生产环境 `secure`，带明确过期时间。
-- 会话签名用 HMAC-SHA256 + 服务端密钥，比较时用 `timingSafeEqual` 防时序侧信道；解析时校验签名、过期时间和用户标识，任一不合法即视为未登录。
+- 会话使用随机 `sessionId` 和服务端会话记录；`ai_shop_session` Cookie 只保存 `sessionId`，设置为 `httpOnly`、`sameSite=lax`，生产环境启用 `secure`，并带明确过期时间。
+- `sessionId` 使用密码学安全随机数生成，服务端只保存其哈希以及用户、过期和撤销状态；读取时按哈希查询并校验会话存在、未过期、未撤销，任一不满足即视为未登录。旧的 HMAC Cookie 格式不作为兼容格式。
 - 密码用 scrypt + 随机盐存储（`scrypt$salt$key` 格式），验证用 `timingSafeEqual`，不使用明文、可逆编码或弱哈希。
 - 登录/注册请求关闭「401 自动重试」，避免登录流程被自身的鉴权重试干扰；其余业务请求的鉴权重试只作用于安全可重放请求。
 
@@ -86,7 +86,7 @@
 ## 结构检查
 
 - 服务端密钥和配置不出现在客户端依赖图或 `NEXT_PUBLIC_*`。
-- 会话签名、密码验证和 MCP 凭证校验都使用常数时间比较；缺失密钥时 fail-closed。
+- `sessionId` 使用密码学安全随机数生成，密码验证和 MCP 凭证校验使用常数时间比较；会话记录缺失、过期或已撤销时 fail-closed。
 - actor/context 只由服务端可信来源构造；受保护用例校验目标资源与操作授权。
 - 错误响应只含 `code`/`message`/`requestId`，不含内部信息；错误码映射集中。
 - 变更请求由服务端保证幂等；鉴权重试仅自动作用于安全读取。

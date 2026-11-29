@@ -3,7 +3,7 @@ import { loginUser } from "@/lib/application/auth/login";
 import { registerUser } from "@/lib/application/auth/register";
 import { getCurrentUser } from "@/lib/application/auth/get-current-user";
 import { authorizeUser } from "@/lib/application/auth/authorize-user";
-import { assertSessionReady, setSession } from "@/lib/auth/auth-server";
+import { setSession } from "@/lib/auth/auth-server";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { userRepository } from "@/lib/infrastructure/repositories/user-repository";
 import { createCommerceUseCases } from "@/lib/application/commerce/use-cases";
@@ -24,7 +24,7 @@ export const authUseCases = {
     ),
   register: (username: string, password: string, authorizationConsent: boolean) =>
     registerUser(
-      { users: userRepository, hashPassword, assertSessionReady, setSession },
+      { users: userRepository, hashPassword, setSession },
       username,
       password,
       authorizationConsent

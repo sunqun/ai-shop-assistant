@@ -73,7 +73,7 @@ npm run dev
 
 ## 环境变量
 
-订单记录写入 MySQL，需先按 `db/ddl.sql` + `db/dml.sql` 初始化数据库。生产环境至少需要 `AUTH_SESSION_SECRET`，以及以下任一组 MySQL 连接变量：
+订单记录写入 MySQL，需先按 `db/ddl.sql` + `db/dml.sql` 初始化数据库。
 
 - `MYSQL_HOST`、`MYSQL_PORT`、`MYSQL_DATABASE`、`MYSQL_USER`、`MYSQL_PASSWORD`
 - Railway 默认变量 `MYSQLHOST`、`MYSQLPORT`、`MYSQLDATABASE`、`MYSQLUSER`、`MYSQLPASSWORD`
