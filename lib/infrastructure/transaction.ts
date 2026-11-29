@@ -1,6 +1,6 @@
 import "server-only";
 import type { PoolConnection } from "mysql2/promise";
-import { getDbPool } from "@/lib/repository/db";
+import { getDbPool } from "@/lib/infrastructure/db/pool";
 import type { TransactionContext, TransactionPort } from "@/lib/ports/transaction";
 
 const connections = new WeakMap<TransactionContext, PoolConnection>();

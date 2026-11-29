@@ -1,5 +1,6 @@
 import { request, type RequestResult } from "@/lib/client/request";
-import type { CatalogProduct, CatalogReview, ProductsResponse, CategoriesResponse, ProductDetailResponse, ProductListFilter, ReviewPageResponse } from "@/contracts/catalog";
+import type { CatalogProduct, CatalogReview, ProductListFilter } from "@/contracts/catalog-domain";
+import type { ProductsResponse, CategoriesResponse, ProductDetailResponse, ReviewPageResponse } from "@/contracts/catalog";
 export function getProductsRequest(params: ProductListFilter & { pageSize?: number; cursor?: string } = {}): Promise<RequestResult<ProductsResponse>> {
   const search = new URLSearchParams();
   if(params.categoryId) search.set("categoryId", params.categoryId);

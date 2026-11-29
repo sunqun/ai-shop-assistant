@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   release: vi.fn(),
   getConnection: vi.fn(),
 }));
-vi.mock("@/lib/repository/db", () => ({
+vi.mock("@/lib/infrastructure/db/pool", () => ({
   getDbPool: () => ({ getConnection: mocks.getConnection }),
 }));
 import { transactions, transactionConnection } from "@/lib/infrastructure/transaction";

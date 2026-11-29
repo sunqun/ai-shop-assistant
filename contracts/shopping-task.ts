@@ -1,4 +1,4 @@
-import type { CatalogProduct, ProductDifference } from "./catalog";
+import type { CatalogProduct, ProductDifference } from "./catalog-domain";
 import type { DialogueSnapshot } from "./intent";
 import type { ReviewAnalysisReport } from "./reviews";
 export type TaskQuoteSnapshot = {

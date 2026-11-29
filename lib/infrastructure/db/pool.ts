@@ -1,3 +1,4 @@
+import "server-only";
 import mysql, { type Pool } from "mysql2/promise";
 
 declare global {

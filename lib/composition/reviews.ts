@@ -6,6 +6,7 @@ import { reviewAnalysisLLM } from "@/lib/infrastructure/llm/review-analysis";
 import { reviewProgressRepository } from "@/lib/infrastructure/repositories/review-progress-repository";
 import { reviewRepository } from "@/lib/infrastructure/repositories/review-repository";
 import { transactions } from "@/lib/infrastructure/transaction";
+import { commerceRuntime } from "@/lib/infrastructure/commerce-runtime";
 
 export const reviewSnapshotUseCase = createReviewSnapshotUseCase(reviewRepository);
 export const reviewAnalysisUseCase = createReviewAnalysisService({
@@ -14,4 +15,5 @@ export const reviewAnalysisUseCase = createReviewAnalysisService({
   catalog: { getProduct: productRepository.get },
   reviews: reviewRepository,
   llm: reviewAnalysisLLM,
+  runtime: commerceRuntime,
 });

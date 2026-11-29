@@ -5,7 +5,7 @@ import type { Tool } from "@/lib/llm/type";
 import type { ProductRow } from "@/lib/infrastructure/repositories/catalog-sql";
 
 const mocks = vi.hoisted(() => ({ query: vi.fn(), invoke: vi.fn() }));
-vi.mock("@/lib/repository/db", () => ({
+vi.mock("@/lib/infrastructure/db/pool", () => ({
   getDbPool: () => ({ query: mocks.query }),
 }));
 vi.mock("@/lib/llm", () => ({

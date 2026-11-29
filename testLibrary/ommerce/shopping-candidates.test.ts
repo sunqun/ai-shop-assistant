@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   invoke: vi.fn(),
   batches: [] as Array<Array<Record<string, unknown>>>,
 }));
-vi.mock("@/lib/repository/db", () => ({
+vi.mock("@/lib/infrastructure/db/pool", () => ({
   getDbPool: () => ({ query: mocks.query }),
 }));
 vi.mock("@/lib/llm", () => ({

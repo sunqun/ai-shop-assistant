@@ -5,6 +5,11 @@ import { normalizeSearchConstraints } from "@/lib/intent/search-constraints";
 import { describeSearchClarification, matchesNumericConstraint } from "@/lib/domain/catalog/spec-matching";
 import { productDifferences } from "@/lib/domain/catalog/product-differences";
 export function createCatalogSearch(repository: CatalogPort, assess: (products: import("@/lib/domain/catalog/types").CatalogProduct[], intent: ProductSearchIntent, retain?: boolean) => Promise<AssessedProduct[]>) {
+type ClarificationData = {
+  unresolvedRequired: string[];
+  unresolvedPreferences: string[];
+  pendingSlot?: AssessedProduct["pendingSlot"];
+};
 async function expandSearchTermGroups(terms: string[]): Promise<string[][]> {
   const uniqueTerms = [...new Set(terms.map((term) => term.trim()).filter(Boolean))].slice(0, 12);
   if (!uniqueTerms.length) return [];
@@ -53,7 +58,7 @@ async function searchCatalogProducts(
   intent: ProductSearchIntent,
   pageSize: number,
   cursor?: string
-): Promise<ProductSearchPage> {
+): Promise<ProductSearchPage & { clarificationData?: ClarificationData }> {
   intent = normalizeSearchConstraints(intent);
   const searchTerms = tokenizeTerms([
     ...intent.keywords,
@@ -104,7 +109,7 @@ async function searchCatalogProducts(
     ...(clarification ? { clarification } : {}),
     ...(candidate
       ? {
-          clarificationContext: {
+          clarificationData: {
             unresolvedRequired: candidate.unresolvedRequired ?? candidate.unresolved,
             unresolvedPreferences: candidate.unresolvedPreferences ?? [],
             ...(candidate.pendingSlot ? { pendingSlot: candidate.pendingSlot } : {}),
@@ -116,7 +121,7 @@ async function searchCatalogProducts(
 
 async function searchShoppingProducts(
   intent: ProductSearchIntent
-): Promise<ProductSearchPage> {
+): Promise<ProductSearchPage & { clarificationData?: ClarificationData }> {
   intent = normalizeSearchConstraints(intent);
   if (intent.unresolvedConditions?.length)
     return {
@@ -139,7 +144,7 @@ async function searchShoppingProducts(
     inStockOnly: true,
   };
   let after: string | undefined;
-  let alternative: ProductSearchPage | undefined;
+  let alternative: (ProductSearchPage & { clarificationData?: ClarificationData }) | undefined;
   for (;;) {
     const rows = await repository.batch(subject, groups, 100, after);
     const assessed = await assess(
@@ -152,11 +157,11 @@ async function searchShoppingProducts(
         ...productDifferences(match.product, intent),
         ...(match.differences ?? []),
       ];
-      const result: ProductSearchPage = {
+      const result: ProductSearchPage & { clarificationData?: ClarificationData } = {
         products: [match.product],
         nextCursor: null,
         differences,
-        clarificationContext: {
+        clarificationData: {
           unresolvedRequired: match.unresolvedRequired ?? [],
           unresolvedPreferences: match.unresolvedPreferences ?? [],
         },
@@ -170,5 +175,15 @@ async function searchShoppingProducts(
   return alternative ?? { products: [], nextCursor: null };
 }
 
-return { search: searchCatalogProducts, searchForShopping: searchShoppingProducts };
+const stripClarificationData = (result: ProductSearchPage & { clarificationData?: ClarificationData }): ProductSearchPage => {
+  const page = { ...result };
+  delete page.clarificationData;
+  return page;
+};
+return {
+  search: async (...args: Parameters<typeof searchCatalogProducts>) => stripClarificationData(await searchCatalogProducts(...args)),
+  searchForShopping: async (...args: Parameters<typeof searchShoppingProducts>) => stripClarificationData(await searchShoppingProducts(...args)),
+  searchForAssistant: searchCatalogProducts,
+  searchForShoppingAssistant: searchShoppingProducts,
+};
 }

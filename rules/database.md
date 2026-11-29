@@ -12,7 +12,7 @@
 
 ## 1. 连接池
 
-- 连接池由唯一入口（当前 `lib/repository/db.ts` 的 `getDbPool()`）创建并复用，每个进程/运行实例仅一份，不散落多处 `createPool`。
+- 连接池由唯一入口（`lib/infrastructure/db/pool.ts` 的 `getDbPool()`）创建并复用，每个进程/运行实例仅一份，不散落多处 `createPool`。
 - 连接配置由环境变量解析，支持连接串（`MYSQL_URL` / `DATABASE_URL`）或单独字段（`MYSQL_HOST`、`MYSQL_PORT`、`MYSQL_DATABASE`、`MYSQL_USER`、`MYSQL_PASSWORD`）；端口、协议等非法时明确报错。
 - 数据库连接类型不泄漏到 domain、application 或入口；repository 的连接由基础设施管理。普通只读查询使用受控查询能力；事务内操作必须使用当前事务上下文，禁止另取连接执行。
 - 连接池参数（连接数上限、字符集、超时等）集中配置，不在各查询处临时拼装。

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const query = vi.fn();
 
-vi.mock("@/lib/repository/db", () => ({
+vi.mock("@/lib/infrastructure/db/pool", () => ({
   getDbPool: () => ({ query }),
 }));
 

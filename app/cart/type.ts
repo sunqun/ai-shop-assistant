@@ -1,4 +1,4 @@
-import type { CatalogProduct } from "@/contracts/catalog";
+import type { CatalogProduct } from "@/contracts/catalog-domain";
 import type { CartQuote, UserCartItem } from "@/features/cart/client/actions";
 
 export type { CatalogProduct, CartQuote, UserCartItem };

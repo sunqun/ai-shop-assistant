@@ -1,6 +1,6 @@
 import "server-only";
 import type { RowDataPacket } from "mysql2/promise";
-import { getDbPool } from "@/lib/repository/db";
+import { getDbPool } from "@/lib/infrastructure/db/pool";
 import type { CatalogCategory } from "@/lib/domain/catalog/types";
 
 export async function listCategories(): Promise<CatalogCategory[]> {

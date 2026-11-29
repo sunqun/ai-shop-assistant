@@ -1,6 +1,6 @@
 import "server-only";
 import type { RowDataPacket } from "mysql2/promise";
-import { getDbPool } from "@/lib/repository/db";
+import { getDbPool } from "@/lib/infrastructure/db/pool";
 import type { CatalogReview } from "@/lib/domain/catalog/types";
 import type { ReviewSnapshot, ReviewSnapshotPage } from "@/lib/domain/reviews/types";
 import type { ReviewMappingInput } from "./review-mapping";

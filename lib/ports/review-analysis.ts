@@ -3,6 +3,7 @@ import type { ReviewAnalysisReport, ReviewSnapshotPage } from "@/lib/domain/revi
 import type { ReviewObservation, ReviewQuestionContext } from "@/lib/domain/reviews/rules";
 import type { TaskRecord, ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 import type { TransactionContext, TransactionPort } from "@/lib/ports/transaction";
+import type { CommerceRuntime } from "@/lib/ports/commerce";
 
 export type ReviewAnalysisInput = {
   userid: string;
@@ -44,4 +45,5 @@ export type ReviewAnalysisDependencies = {
   catalog: { getProduct(productId: string): Promise<CatalogProduct | null> };
   reviews: ReviewSnapshotReader;
   llm: ReviewAnalysisLLM;
+  runtime: Pick<CommerceRuntime, "id" | "now" | "hash">;
 };

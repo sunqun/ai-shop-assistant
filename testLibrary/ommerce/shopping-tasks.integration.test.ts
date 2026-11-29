@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { getDbPool } from "@/lib/repository/db";
+import { getDbPool } from "@/lib/infrastructure/db/pool";
 import { createShoppingTask, actOnShoppingTask } from "@/lib/composition/shopping-task";
 import {
   assertNotTaskQuote,

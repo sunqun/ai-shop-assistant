@@ -1,4 +1,5 @@
 import type { CatalogProduct, ProductSearchIntent, ProductSearchPage } from "@/lib/domain/catalog/types";
+import type { ClarificationContext } from "@/lib/domain/assistant/clarification";
 import type { DialogueContext, IntentHistoryTurn, IntentResolution, SearchResolution, IntentRouting } from "@/lib/intent/type";
 
 export type AssistantSearchInput = {
@@ -10,6 +11,10 @@ export type AssistantSearchInput = {
   includeAlternatives?: boolean;
 };
 
+export type AssistantCatalogSearchPage = ProductSearchPage & {
+  clarificationContext?: ClarificationContext;
+};
+
 export type AssistantSearchResult =
   | {
       ok: true;
@@ -18,7 +23,7 @@ export type AssistantSearchResult =
         nextCursor?: string | null;
         clarification?: string;
         differences?: ProductSearchPage["differences"];
-        clarificationContext?: ProductSearchPage["clarificationContext"];
+        clarificationContext?: ClarificationContext;
       };
       intent: ProductSearchIntent;
       routing: IntentRouting;
@@ -54,5 +59,5 @@ export type AssistantSearchDependencies = {
     pageSize: number;
     cursor?: string;
     includeAlternatives?: boolean;
-  }) => Promise<ProductSearchPage>;
+  }) => Promise<AssistantCatalogSearchPage>;
 };

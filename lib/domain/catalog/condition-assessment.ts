@@ -1,7 +1,6 @@
-import type { CatalogProduct, ProductSearchIntent } from "@/lib/domain/catalog/types";
+import type { CatalogProduct, NumericDialogueSlot, ProductSearchIntent } from "@/lib/domain/catalog/types";
 import { checkLiteralCondition } from "./spec-matching";
 import { normalizeMeasurement, readMeasurements } from "./measurement";
-import type { NumericDialogueSlot } from "./types";
 // 单条条件的评估结论。
 type Verdict = "matched" | "contradicted" | "unknown";
 

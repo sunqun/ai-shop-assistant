@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { CatalogReview } from "@/contracts/catalog";
+import type { CatalogReview } from "@/contracts/catalog-domain";
 import type { ReviewAnalysisReport, ReviewCitation, ReviewInsight } from "@/contracts/reviews";
 import { getReviewPageRequest, getReviewSourceRequest } from "@/features/catalog/client/api";
 

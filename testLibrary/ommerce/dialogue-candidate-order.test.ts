@@ -22,7 +22,7 @@ vi.mock("@/lib/reviews/analysis-service", () => ({
 }));
 vi.mock("@/lib/composition/payment-links", () => ({ paymentLinkUseCases: { create: mocks.link } }));
 vi.mock("@/lib/composition/orders", () => ({ orderSubmissionUseCases: { submitAiOrder: mocks.order } }));
-vi.mock("@/lib/repository/db", () => ({
+vi.mock("@/lib/infrastructure/db/pool", () => ({
   getDbPool: () => ({
     query: async (sql: string) => [
       sql.includes("SELECT is_authorized") ? [{ is_authorized: 1 }] : [],

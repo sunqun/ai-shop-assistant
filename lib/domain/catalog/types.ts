@@ -69,18 +69,11 @@ export type NumericDialogueSlot = {
   question: string;
 };
 
-export type ClarificationContext = {
-  unresolvedRequired: string[];
-  unresolvedPreferences: string[];
-  pendingSlot?: NumericDialogueSlot;
-};
-
 export type ProductSearchPage = {
   products: CatalogProduct[];
   nextCursor: string | null;
   clarification?: string;
   differences?: ProductDifference[];
-  clarificationContext?: ClarificationContext;
 };
 
 export type CatalogCategory = {

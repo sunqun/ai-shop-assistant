@@ -1,3 +1,4 @@
+import "server-only";
 import { createHmac } from "node:crypto";
 
 export type CartSessionSource = "WEB" | "AI";

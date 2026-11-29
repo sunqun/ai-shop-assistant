@@ -1,3 +1,4 @@
+import "server-only";
 import { randomUUID } from "node:crypto";
 import { runWithRequestId } from "./request-context";
 export function withRequestContext<Args extends unknown[]>(handler:(...args:Args)=>Promise<Response>) {

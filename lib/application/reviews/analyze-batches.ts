@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import {
   groupsOfReviews,
   mergeReviewObservations,
@@ -19,6 +18,7 @@ export async function analyzeReviewBatches(
   progress: ReviewAnalysisProgress,
   signal: AbortSignal,
   persist: () => Promise<void>,
+  hash: (value: string) => string,
 ): Promise<void> {
   while (true) {
     signal.throwIfAborted();
@@ -39,7 +39,7 @@ export async function analyzeReviewBatches(
         progress.pendingReview &&
         (progress.pendingReview.reviewId !== group[0].id ||
           progress.pendingReview.contentHash !==
-            createHash("sha256").update(group[0].content).digest("hex"))
+            hash(group[0].content))
       )
         throw new ReviewAnalysisError("source_changed", "续读评论内容发生变化，请刷新分析。");
       const longReview =
@@ -47,7 +47,7 @@ export async function analyzeReviewBatches(
           ? group[0]
           : undefined;
       if (longReview) {
-        const contentHash = createHash("sha256").update(longReview.content).digest("hex");
+        const contentHash = hash(longReview.content);
         if (
           progress.pendingReview &&
           (progress.pendingReview.reviewId !== longReview.id ||

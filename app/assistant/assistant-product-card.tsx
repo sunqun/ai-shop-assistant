@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
-import type { CatalogProduct } from "@/contracts/catalog";
+import type { CatalogProduct } from "@/contracts/catalog-domain";
 import { formatMoney } from "./format";
 
 export function AssistantProductCard({ product }: { product: Partial<CatalogProduct> }) {

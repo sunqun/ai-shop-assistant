@@ -6,6 +6,7 @@ import { paymentLinkUseCases } from "@/lib/composition/payment-links";
 import type { ShoppingTaskOperations } from "@/lib/ports/shopping-task-operations";
 import { userRepository } from "@/lib/infrastructure/repositories/user-repository";
 import { shoppingTaskPersistence } from "@/lib/composition/shopping-task-persistence";
+import { commerceRuntime } from "@/lib/infrastructure/commerce-runtime";
 
 const shoppingTaskOperations: ShoppingTaskOperations = {
   runPreparation: runShoppingReAct,
@@ -16,7 +17,7 @@ const shoppingTaskOperations: ShoppingTaskOperations = {
   },
 };
 
-const service = createShoppingTaskService(shoppingTaskOperations, shoppingTaskPersistence, userRepository);
+const service = createShoppingTaskService(shoppingTaskOperations, shoppingTaskPersistence, userRepository, commerceRuntime);
 
 export const shoppingTaskUseCases = {
   ...shoppingTaskPersistence,

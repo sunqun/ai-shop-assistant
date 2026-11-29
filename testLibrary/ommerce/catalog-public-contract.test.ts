@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { internalRankExpr, type ProductRow } from "@/lib/infrastructure/repositories/catalog-sql";
 import { mapProduct } from "@/lib/infrastructure/repositories/product-mapping";
 const mocks = vi.hoisted(() => ({ query: vi.fn() }));
-vi.mock("@/lib/repository/db", () => ({ getDbPool: () => ({ query: mocks.query }) }));
+vi.mock("@/lib/infrastructure/db/pool", () => ({ getDbPool: () => ({ query: mocks.query }) }));
 import { readProductReviewSnapshot } from "@/lib/infrastructure/repositories/review-repository";
 
 beforeEach(() => { vi.resetAllMocks(); });

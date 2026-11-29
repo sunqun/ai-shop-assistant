@@ -1,9 +1,9 @@
-import { randomUUID } from "node:crypto";
 import { OrderServiceError } from "@/lib/domain/commerce/errors";
 import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 import type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
 import type { ShoppingTaskOperations } from "@/lib/ports/shopping-task-operations";
 import type { ShoppingTaskPersistence } from "@/lib/ports/repositories/shopping-task-repository";
+import type { CommerceRuntime } from "@/lib/ports/commerce";
 
 function release(task: TaskRecord): void {
   task.operationToken = null;
@@ -14,6 +14,7 @@ export function createShoppingTaskSideEffects(
   shoppingTaskOperations: ShoppingTaskOperations,
   persistence: ShoppingTaskPersistence,
   submissionDelayMs: number,
+  runtime: Pick<CommerceRuntime, "id" | "now">,
 ) {
   async function prepare(userid: string, taskId: string, token: string, task: TaskRecord): Promise<void> {
     let outcome: Awaited<ReturnType<typeof shoppingTaskOperations.runPreparation>> | undefined;
@@ -62,7 +63,7 @@ export function createShoppingTaskSideEffects(
         current.phase = needsAcceptance ? "awaiting_confirmation" : "ready_to_order";
         current.commitAfter = needsAcceptance
           ? null
-          : new Date(Date.now() + submissionDelayMs).toISOString();
+          : new Date(runtime.now() + submissionDelayMs).toISOString();
       } else {
         current.phase = "failed";
         current.data.error = current.data.error ?? outcome?.message ?? "助手未能完成商品与报价准备，请重新发起购物需求。";
@@ -73,7 +74,7 @@ export function createShoppingTaskSideEffects(
   }
 
   async function finishCancellation(userid: string, taskId: string): Promise<void> {
-    const token = randomUUID();
+    const token = runtime.id();
     let acquired = false;
     const task = await persistence.update(userid, taskId, (current) => {
       if (current.phase !== "cancel_pending" || current.operationToken) return;
@@ -83,7 +84,7 @@ export function createShoppingTaskSideEffects(
       }
       current.phase = "link_creating";
       current.operationToken = token;
-      current.operationStartedAt = new Date().toISOString();
+      current.operationStartedAt = new Date(runtime.now()).toISOString();
       acquired = true;
     });
     if (!acquired || !task.data.product) return;

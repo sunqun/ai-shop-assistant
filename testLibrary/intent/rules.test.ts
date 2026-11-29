@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ query: vi.fn() }));
-vi.mock("@/lib/repository/db", () => ({ getDbPool: () => ({ query: mocks.query }) }));
+vi.mock("@/lib/infrastructure/db/pool", () => ({ getDbPool: () => ({ query: mocks.query }) }));
 import { routeExactCatalogSubject, routeExactCommand } from "@/lib/intent/rules";
 
 beforeEach(() => { mocks.query.mockReset(); });

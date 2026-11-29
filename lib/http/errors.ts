@@ -1,3 +1,4 @@
+import "server-only";
 import { AppError } from "@/lib/errors";
 import { currentRequestId } from "./request-context";
 import { NextResponse } from "next/server";

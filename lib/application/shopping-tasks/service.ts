@@ -9,12 +9,12 @@
  * 核心约束：所有状态迁移都发生在 updateTask 持有的行锁事务内；事务内不调用模型/业务工具，
  * 真正耗时的模型调用与下单在锁外执行，通过 operationToken 抢占与释放保证互斥。
  */
-import { randomUUID } from "node:crypto";
 import type { ShoppingTaskOperations } from "@/lib/ports/shopping-task-operations";
 import type { ShoppingTaskPersistence } from "@/lib/ports/repositories/shopping-task-repository";
 import type { ShoppingTaskAuthorization } from "@/lib/ports/shopping-task-authorization";
 import type { DialogueSnapshot } from "@/lib/intent/type";
 import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
+import type { CommerceRuntime } from "@/lib/ports/commerce";
 import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 import { createShoppingTaskSideEffects } from "./side-effects";
 import { applyShoppingTaskTransition, type ShoppingTaskAction } from "@/lib/domain/shopping-tasks/action-transition";
@@ -24,6 +24,7 @@ export function createShoppingTaskService(
   shoppingTaskOperations: ShoppingTaskOperations,
   persistence: ShoppingTaskPersistence,
   authorization: ShoppingTaskAuthorization,
+  runtime: Pick<CommerceRuntime, "id" | "now">,
 ) {
   // 自动流程在报价完成后等待的延时，前端到期后再 advance，服务端会二次校验真实截止时间。
   const SUBMISSION_DELAY_MS = 3000;
@@ -31,6 +32,7 @@ export function createShoppingTaskService(
     shoppingTaskOperations,
     persistence,
     SUBMISSION_DELAY_MS,
+    runtime,
   );
 
 // 创建购物任务：先校验用户已完成 AI 下单授权，再写入任务并返回前端视图。
@@ -60,13 +62,13 @@ async function actOnShoppingTask(
   action: ShoppingTaskAction,
   confirmation?: { cartVersion: number; quoteId: string }
 ): Promise<ShoppingTask> {
-  const token = randomUUID();
+  const token = runtime.id();
   let operation: "prepare" | "commit" | "cancel" | null = null;
   const task = await persistence.update(userid, taskId, (current) => {
     operation = applyShoppingTaskTransition({
       current,
       action,
-      now: Date.now(),
+      now: runtime.now(),
       token,
       submissionDelayMs: SUBMISSION_DELAY_MS,
       confirmation,

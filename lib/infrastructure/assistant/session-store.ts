@@ -1,3 +1,4 @@
+import "server-only";
 import { randomUUID } from "node:crypto";
 import type { DialogueContext } from "@/lib/intent/type";
 import type { IntentHistoryTurn } from "@/lib/intent/type";

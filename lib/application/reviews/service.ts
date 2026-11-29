@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { analyzeReviewBatches } from "@/lib/application/reviews/analyze-batches";
 import { acquireReviewAnalysis, failReviewAnalysis } from "@/lib/domain/reviews/progress";
 import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
@@ -39,7 +38,7 @@ export function createReviewAnalysisService(dependencies: ReviewAnalysisDependen
       throw new ShoppingTaskError("REVIEW_PRODUCT_REQUIRED", "请先确定当前商品，再分析评论。");
     const product = await dependencies.catalog.getProduct(record.data.product.id);
     if (!product) throw new ShoppingTaskError("PRODUCT_NOT_FOUND", "当前商品已不存在。");
-    const token = randomUUID();
+    const token = dependencies.runtime.id();
     let acquired = false,
       reused = false,
       busy = false;
@@ -50,8 +49,8 @@ export function createReviewAnalysisService(dependencies: ReviewAnalysisDependen
       const lease = acquireReviewAnalysis(current.data.reviewProgress, product, {
         ...input,
         token,
-        analysisId: randomUUID(),
-        now: new Date().toISOString(),
+        analysisId: dependencies.runtime.id(),
+        now: new Date(dependencies.runtime.now()).toISOString(),
       });
       acquired = lease.outcome === "acquired";
       reused = lease.outcome === "reused";
@@ -65,10 +64,10 @@ export function createReviewAnalysisService(dependencies: ReviewAnalysisDependen
       JSON.stringify(initial.data.reviewProgress!),
     ) as ReviewAnalysisProgress;
     if (!progress) throw new Error("Review analysis state missing");
-    const started = Date.now();
+    const started = dependencies.runtime.now();
     const signal = AbortSignal.timeout(70000);
     const persist = async () => {
-      progress.updatedAt = new Date().toISOString();
+      progress.updatedAt = new Date(dependencies.runtime.now()).toISOString();
       progress.operationStartedAt = progress.updatedAt;
       await updateProgress(input.userid, input.taskId, (current) => {
         if (current.data.reviewProgress?.operationToken !== token) {
@@ -92,6 +91,7 @@ export function createReviewAnalysisService(dependencies: ReviewAnalysisDependen
           progress,
           signal,
           persist,
+          dependencies.runtime.hash,
         );
       } catch (error) {
         if (error instanceof ProgressWriteError) throw error.cause;
@@ -100,7 +100,7 @@ export function createReviewAnalysisService(dependencies: ReviewAnalysisDependen
       }
       progress.operationToken = null;
       progress.operationStartedAt = null;
-      progress.updatedAt = new Date().toISOString();
+      progress.updatedAt = new Date(dependencies.runtime.now()).toISOString();
       await updateProgress(input.userid, input.taskId, (current) => {
         if (current.data.reviewProgress?.operationToken !== token) return;
         current.data.reviewProgress = progress;
@@ -116,7 +116,7 @@ export function createReviewAnalysisService(dependencies: ReviewAnalysisDependen
         ...report,
         limitations: ["该商品已有评论分析正在执行，请稍后再查询或继续。", ...report.limitations],
       };
-    if (!busy && progress.findings.length && (reused || Date.now() - started < 65000)) {
+    if (!busy && progress.findings.length && (reused || dependencies.runtime.now() - started < 65000)) {
       const context = reviewQuestionContext(progress, input.question, latest.data.dialogue?.intent);
       const answer = await dependencies.llm.answer(context);
       const citations = answer && answerCitations(context, answer.findingKeys);

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import "server-only";
 import { LLMConfig, LLMClient, Message, Tool, InvokeOptions, InvokeResult } from "./type";
 import { OpenAIClient } from "./OpenAIClient";
 import { InvokeError } from "./error";

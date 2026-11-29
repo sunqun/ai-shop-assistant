@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { deriveUserCartId } from "@/lib/repository/cart-session";
+import { deriveUserCartId } from "@/lib/infrastructure/cart-session";
 import type { CommerceRuntime } from "@/lib/ports/commerce";
 
 export const commerceRuntime: CommerceRuntime = {

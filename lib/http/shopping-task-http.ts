@@ -10,6 +10,7 @@
  * 使用方式：各 route 在自己的 handler 中调用 shoppingTaskResponse(async (userid) => {...})，
  * 只需专注入参校验与业务编排，无需重复处理登录与错误归一化。
  */
+import "server-only";
 import { toTaskDto } from "./views";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";

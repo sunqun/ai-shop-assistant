@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ session: vi.fn(), query: vi.fn() }));
 vi.mock("@/lib/auth/auth-server", () => ({ readSession: mocks.session }));
-vi.mock("@/lib/repository/db", () => ({
+vi.mock("@/lib/infrastructure/db/pool", () => ({
   getDbPool: () => ({ query: mocks.query }),
 }));
 vi.mock("@/lib/composition/shopping-task", () => ({ createShoppingTask: vi.fn() }));

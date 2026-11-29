@@ -1,12 +1,12 @@
-import { randomUUID } from "node:crypto";
 import type { ShoppingTaskRepository, ShoppingTaskPersistence } from "@/lib/ports/repositories/shopping-task-repository";
 import type { TransactionPort } from "@/lib/ports/transaction";
+import type { CommerceRuntime } from "@/lib/ports/commerce";
 import type { TaskRecord } from "@/lib/domain/shopping-tasks/types";
 import { completeTaskMutation, assertTaskRequest } from "@/lib/domain/shopping-tasks/persistence-rules";
 import { taskView, isOperationStale } from "@/lib/domain/shopping-tasks/state-machine";
 import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 
-export function createTaskPersistence(repository: ShoppingTaskRepository, transactions: TransactionPort) {
+export function createTaskPersistence(repository: ShoppingTaskRepository, transactions: TransactionPort, runtime: Pick<CommerceRuntime, "id">) {
   const get: ShoppingTaskPersistence["get"] = (userid, taskId) => transactions.read(async (tx) => {
     const task = await repository.get(tx, userid, taskId);
     if (!task) throw new ShoppingTaskError("TASK_NOT_FOUND", "购物任务不存在。");
@@ -25,7 +25,7 @@ export function createTaskPersistence(repository: ShoppingTaskRepository, transa
     }),
     create: async (input) => {
       await transactions.read(async (tx) => {
-        const task: TaskRecord = { taskId: randomUUID(), userid: input.userid, query: input.query,
+        const task: TaskRecord = { taskId: runtime.id(), userid: input.userid, query: input.query,
           phase: "queued", revision: 1, data: input.data ?? {}, commitAfter: null,
           operationToken: null, operationStartedAt: null, activeUser: input.userid };
         await repository.insert(tx, task, input.idempotencyKey);

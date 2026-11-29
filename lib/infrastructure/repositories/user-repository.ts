@@ -1,6 +1,6 @@
 import type { RowDataPacket } from "mysql2/promise";
 import { randomUUID } from "node:crypto";
-import { getDbPool } from "@/lib/repository/db";
+import { getDbPool } from "@/lib/infrastructure/db/pool";
 import type { UserRepository, UserRecord } from "@/lib/ports/repositories/user-repository";
 
 type UserRow = RowDataPacket & {
