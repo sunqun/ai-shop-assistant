@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAssistant } from "@/app/assistant/use-assistant";
 import { AssistantMessages } from "@/app/assistant/assistant-messages";
 import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
-import type { ReviewAnalysisReport } from "@/lib/reviews/types";
+import type { ReviewAnalysisReport } from "@/lib/domain/reviews/types";
 import { product } from "../intent/fixtures";
 
 const mocks = vi.hoisted(() => ({ send: vi.fn(), get: vi.fn(), active: vi.fn(), action: vi.fn() }));

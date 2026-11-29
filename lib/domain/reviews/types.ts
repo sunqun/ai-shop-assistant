@@ -1,3 +1,5 @@
+import type { CatalogReview } from "@/lib/catalog/types";
+
 export type ReviewSnapshot = {
   productId: string;
   maxReviewId: string;
@@ -81,3 +83,12 @@ export type ReviewAnalysisProgress = {
   errorCode?: "source_changed" | "read_failed" | "model_failed" | "deadline";
 };
 export const REVIEW_LEASE_MS = 180_000;
+
+export type ReviewSnapshotPage = {
+  reviews: CatalogReview[];
+  cursorAfter: Record<string, string>;
+  nextCursor: string | null;
+  startCursor: string;
+  snapshot: ReviewSnapshot;
+  currentTotal: number;
+};

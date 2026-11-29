@@ -1,5 +1,5 @@
 import type { CatalogProduct } from "@/lib/catalog";
-import type { ReviewAnalysisReport } from "@/lib/reviews/types";
+import type { ReviewAnalysisReport } from "@/lib/domain/reviews/types";
 
 export type AssistantResult = {
   differences?: import("@/lib/catalog/types").ProductDifference[];

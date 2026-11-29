@@ -1,4 +1,4 @@
-import { REVIEW_LEASE_MS } from "@/lib/reviews/types";
+import { REVIEW_LEASE_MS } from "@/lib/domain/reviews/types";
 import {
   CANCELLABLE_PHASES,
   TERMINAL_PHASES,

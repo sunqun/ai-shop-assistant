@@ -1,7 +1,7 @@
 import type { RowDataPacket } from "mysql2/promise";
 import { getDbPool } from "@/lib/repository/db";
 import type { CatalogReview } from "./types";
-import type { ReviewSnapshot } from "@/lib/reviews/types";
+import type { ReviewSnapshot, ReviewSnapshotPage } from "@/lib/domain/reviews/types";
 import type { ReviewRow } from "./review-view";
 import { mapReview } from "./review-view";
 
@@ -36,15 +36,6 @@ function decodeSnapshotCursor(productId: string, cursor: string): SnapshotCursor
     throw new Error("Invalid review cursor");
   return value;
 }
-export type ReviewSnapshotPage = {
-  reviews: CatalogReview[];
-  cursorAfter: Record<string, string>;
-  nextCursor: string | null;
-  startCursor: string;
-  snapshot: ReviewSnapshot;
-  currentTotal: number;
-};
-
 // 分析专用 keyset 分页：固定起始编号上界，新增评论不会使跨页读取漂移。
 export async function readProductReviewSnapshot(
   productId: string,

@@ -14,7 +14,7 @@ function timestamp(value: unknown): string | null {
   return value ? new Date(value as string | Date).toISOString() : null;
 }
 
-function fromRow(row: RowDataPacket): TaskRecord {
+export function fromRow(row: RowDataPacket): TaskRecord {
   return {
     taskId: String(row.task_id),
     userid: String(row.userid),

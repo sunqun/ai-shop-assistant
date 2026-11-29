@@ -44,7 +44,7 @@ export type CatalogSearchToolInput = {
 
 export type CatalogSearchToolOutput = import("@/lib/catalog").ProductSearchPage;
 export type ProductReviewsToolInput = { productId: string; pageSize: number; cursor?: string };
-export type ProductReviewsToolOutput = import("@/lib/catalog/reviews").ReviewSnapshotPage;
+export type ProductReviewsToolOutput = import("@/lib/domain/reviews/types").ReviewSnapshotPage;
 
 export type AiCartItemInput = { id: string; quantity: number };
 export type ReconcileCartToolInput = {

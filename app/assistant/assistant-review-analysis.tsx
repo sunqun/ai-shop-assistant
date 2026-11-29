@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { CatalogReview } from "@/lib/catalog";
-import type { ReviewAnalysisReport, ReviewCitation, ReviewInsight } from "@/lib/reviews/types";
+import type { ReviewAnalysisReport, ReviewCitation, ReviewInsight } from "@/lib/domain/reviews/types";
 import { getReviewPageRequest, getReviewSourceRequest } from "./api";
 
 export function AssistantReviewAnalysis({

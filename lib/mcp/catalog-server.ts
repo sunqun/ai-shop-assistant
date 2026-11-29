@@ -1,5 +1,5 @@
 import { catalogUseCases } from "@/lib/composition/catalog";
-import { readProductReviewSnapshot } from "@/lib/catalog/reviews";
+import { reviewSnapshotUseCase } from "@/lib/composition/reviews";
 import type { ProductReviewsToolOutput } from "./types";
 import type {
   CatalogSearchToolInput,
@@ -74,7 +74,7 @@ export async function callProductReviewsTool(
   try {
     return {
       ok: true,
-      data: await readProductReviewSnapshot(input.productId, input.pageSize, input.cursor),
+      data: await reviewSnapshotUseCase.read(input.productId, input.pageSize, input.cursor),
     };
   } catch {
     return {
