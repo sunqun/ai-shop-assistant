@@ -7,33 +7,17 @@
  */
 import { createLLMFromEnv } from "@/lib/llm";
 import { runReAct } from "@/lib/llm/reAct";
-import type { Message, Tool } from "@/lib/llm/type";
-import { z } from "zod";
+import type { Message } from "@/lib/llm/type";
 import { searchProductsForAgent } from "@/lib/agent/search-products-agent";
-import { invokeAgentTool } from "@/lib/agent/tool-registry";
-import type { CatalogProduct } from "@/lib/catalog";
-import type { QuoteToolOutput } from "@/lib/mcp/types";
-import type { ShoppingTaskData } from "../shop-task/shopping-task-types";
 import type { DialogueSnapshot } from "../intent/type";
 import { selectTopInStockProduct } from "@/lib/domain/shopping-tasks/select-product";
+import { createShoppingPreparationTools } from "@/lib/agent/shopping-preparation-tools";
+import type {
+  ShoppingFinal,
+  ShoppingPreparationControl,
+} from "@/lib/agent/shopping-preparation-types";
 
-// 任务模式下由调用方注入的控制钩子，用于取消检查、阶段推进与进度回写。
-export type ShoppingPreparationControl = {
-  shoppingTaskId: string;
-  signal: AbortSignal; // 用于超时/取消中断 ReAct 循环
-  beforeTool: (phase?: "searching" | "selecting" | "reconciling" | "quoting") => Promise<void>; // 每个工具执行前的状态检查
-  onProgress: (data: ShoppingTaskData) => Promise<void>; // 把工具产出写回任务数据
-  cartIdempotencyKey: string; // 加购的幂等键，保证任务重试不重复加购
-};
-
-// ReAct 流程的最终结果。
-type ShoppingFinal = {
-  status: "ready_for_confirmation" | "needs_clarification" | "failed";
-  message: string;
-  product?: CatalogProduct;
-  quantity?: number;
-  quote?: QuoteToolOutput;
-};
+export type { ShoppingFinal, ShoppingPreparationControl } from "@/lib/agent/shopping-preparation-types";
 
 export { selectTopInStockProduct } from "@/lib/domain/shopping-tasks/select-product";
 
@@ -43,11 +27,6 @@ export async function runShoppingReAct(input: {
   dialogue?: DialogueSnapshot;
   control: ShoppingPreparationControl;
 }): Promise<ShoppingFinal> {
-  let candidates: CatalogProduct[] = [];
-  let selected: CatalogProduct | undefined;
-  let cartVersion: number | undefined;
-  let quote: QuoteToolOutput | undefined;
-  let cartResult: unknown;
   const control = input.control;
   // 先按用户原话检索；后续模型改写 query 不能丢掉容量、预算或排除条件。
   await control.beforeTool("searching");
@@ -82,7 +61,7 @@ export async function runShoppingReAct(input: {
       message: "请确认明确的购买数量（1–99件）。",
     };
   // 从预检索结果中筛选出有货商品。
-  candidates = searchResult.data.products.filter((product) => product.stock > 0);
+  const candidates = searchResult.data.products.filter((product) => product.stock > 0);
   const candidate = selectTopInStockProduct(candidates);
   await control.onProgress({
     differences: searchResult.data.differences ?? [],
@@ -124,109 +103,13 @@ export async function runShoppingReAct(input: {
     });
   });
 
-  // 模型可调用的工具集合；description 与 inputSchema 面向模型，execute 为真实执行逻辑。
-  const tools: Record<string, Tool> = {
-    // 搜索商品：返回预检索得到的有货候选，模型不得凭 query 自行虚构商品。
-    search_products: {
-      description:
-        "Read the real catalog results for the original user request. Original constraints are preserved even if query is rewritten.",
-      retryOnExecutionError: true,
-      inputSchema: z.object({ query: z.string().trim().min(1).max(1000) }).strict(),
-      execute: async () => {
-        await control.beforeTool("searching");
-        // 已准备好购物车后不允许再搜索，防止覆盖已有报价。
-        if (cartVersion)
-          throw new Error("The cart is already prepared; finish with the current quote");
-        return {
-          products: candidates,
-          differences: searchResult.data.differences ?? [],
-          nextCursor: searchResult.data.nextCursor,
-          intentSummary: searchResult.intent,
-        };
-      },
-    },
-    // 选品：选择候选中第一个有库存商品。
-    select_recommended_product: {
-      description:
-        "Select the first in-stock product from the latest catalog search results, preserving the order returned by the catalog.",
-      inputSchema: z.object({}).strict(),
-      execute: async () => {
-        await control.beforeTool("selecting");
-        if (cartVersion) return { product: selected };
-        selected = selectTopInStockProduct(candidates);
-        if (!selected) throw new Error("No in-stock product matched the request");
-        await control.onProgress({ product: selected });
-        return { product: selected };
-      },
-    },
-    // 件数来自已经核实的用户意图，不能由ReAct模型改写。
-    add_selected_to_cart: {
-      description: "Add the selected product using the server-verified requested quantity.",
-      inputSchema: z.object({ quantity: z.number().int().min(1).max(99) }).strict(),
-      execute: async () => {
-        await control.beforeTool("reconciling");
-        if (cartVersion) return cartResult;
-        if (!selected) throw new Error("Select a product before adding to cart");
-        const result = await invokeAgentTool(
-          "reconcile_cart",
-          {
-            items: [{ id: selected.id, quantity: requestedQuantity }],
-            idempotencyKey: control.cartIdempotencyKey,
-          },
-          { userid: input.userid }
-        );
-        if (!result.ok) throw new Error(result.error.message);
-        if (result.data.allocations?.some((item) => item.allocatedQuantity < item.quantity)) {
-          const clarification = `所选商品无法提供请求的${requestedQuantity}件，请调整数量或选择其他商品后继续。`;
-          await control.onProgress({ error: clarification });
-          throw new Error(clarification);
-        }
-        cartVersion = result.data.cartVersion;
-        cartResult = result.data;
-        return result.data;
-      },
-    },
-    // 报价：基于购物车版本核验库存并计算金额。
-    quote_cart: {
-      description: "Revalidate stock and calculate the current total before ordering.",
-      inputSchema: z.object({}).strict(),
-      execute: async () => {
-        await control.beforeTool("quoting");
-        if (quote) return quote;
-        if (!cartVersion) throw new Error("Add a product to the cart before quoting");
-        const result = await invokeAgentTool(
-          "quote_cart",
-          { cartVersion },
-          { userid: input.userid, shoppingTaskId: control.shoppingTaskId }
-        );
-        if (!result.ok) throw new Error(result.error.message);
-        quote = result.data;
-        await control.onProgress({ quote });
-        return result.data;
-      },
-    },
-    // 收尾：把真实执行结果收敛为最终状态，避免模型伪造 order/quote。
-    final_answer: {
-      description: "Finish with a concise user-facing result after the workflow is complete.",
-      inputSchema: z
-        .object({
-          status: z.enum(["ready_for_confirmation", "failed"]),
-          message: z.string().trim().min(1).max(1000),
-        })
-        .strict(),
-      execute: async (result: ShoppingFinal) => {
-        await control.beforeTool();
-        return {
-          ...result,
-          // 最终状态以真实执行结果为准：有 quote 才算准备完成。
-          status: quote ? "ready_for_confirmation" : "failed",
-          product: selected,
-          quantity: requestedQuantity,
-          quote,
-        };
-      },
-    },
-  };
+  const state = { candidates, requestedQuantity };
+  const tools = createShoppingPreparationTools({
+    userid: input.userid,
+    control,
+    searchResult,
+    state,
+  });
 
   const messages: Message[] = [
     {
