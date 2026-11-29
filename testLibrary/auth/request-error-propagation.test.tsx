@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { useAuth } from "@/components/auth/context";
-import { addToCart } from "@/lib/cart-client/cart-client";
+import { addToCart } from "@/features/cart/client/actions";
 import { createPaymentLinkRequest, listPaymentLinksRequest } from "@/features/payment-links/client/api";
-import { showToast } from "@/lib/toast";
+import { showToast } from "@/lib/client/toast";
 
-vi.mock("@/lib/toast", () => ({ showToast: vi.fn() }));
+vi.mock("@/lib/client/toast", () => ({ showToast: vi.fn() }));
 
 const errorBody = { code: "FORBIDDEN", message: "没有操作权限", requestId: "request-wrapper-123" };
 const expectedFailure = {

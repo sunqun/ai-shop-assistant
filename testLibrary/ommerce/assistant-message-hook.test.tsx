@@ -6,7 +6,7 @@ import { product } from "../intent/fixtures";
 
 const mocks = vi.hoisted(() => ({ send: vi.fn(), get: vi.fn(), active: vi.fn(), action: vi.fn() }));
 vi.mock("@/components/auth", () => ({ useAuth: () => ({ user: { userid: "fixture-hook" }, loading: false }) }));
-vi.mock("@/app/assistant/api", () => ({
+vi.mock("@/features/assistant/client/task-api", () => ({
   sendAssistantMessageRequest: mocks.send, getShoppingTaskRequest: mocks.get,
   getActiveShoppingTaskRequest: mocks.active, shoppingTaskActionRequest: mocks.action,
 }));

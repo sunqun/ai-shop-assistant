@@ -6,7 +6,7 @@ import {
   parseNumericReply,
   readNumericExpressions,
   type NumericExpression,
-} from "@/lib/catalog/measurement";
+} from "@/lib/domain/catalog/measurement";
 import type { NumericDialogueSlot } from "./type";
 
 export type ConstraintEvidenceContext = {

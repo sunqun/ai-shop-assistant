@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Tool } from "@/lib/llm/type";
-import { runShoppingReAct, type ShoppingPreparationControl } from "@/lib/agent/auto-shopping";
+import { runShoppingReAct, type ShoppingPreparationControl } from "@/lib/composition/shopping-preparation";
 
 const mocks = vi.hoisted(() => ({
   search: vi.fn(),

@@ -1,8 +1,10 @@
 "use client";
 
+import { subscribeCartChanges } from "@/features/cart/client/invalidation";
+
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth";
-import { fetchCartRequest } from "@/lib/cart-client/api";
+import { fetchCartRequest } from "@/features/cart/client/api";
 
 export function CartCount() {
   const { user } = useAuth();
@@ -35,8 +37,7 @@ export function CartCount() {
 
   useEffect(() => {
     refresh();
-    window.addEventListener("cart-updated", refresh);
-    return () => window.removeEventListener("cart-updated", refresh);
+    return subscribeCartChanges(refresh);
   }, [refresh]);
 
   return (

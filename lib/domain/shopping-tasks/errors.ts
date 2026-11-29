@@ -1,9 +1,2 @@
-export class ShoppingTaskError extends Error {
-  constructor(
-    public readonly code: string,
-    message: string,
-    public readonly status = 409,
-  ) {
-    super(message);
-  }
-}
+import { AppError } from "@/lib/errors";
+export class ShoppingTaskError extends AppError {}

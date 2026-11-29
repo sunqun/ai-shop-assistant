@@ -1,3 +1,5 @@
+import { isSearchResolution } from "@/lib/domain/assistant/intent-rules";
+export { isSearchResolution } from "@/lib/domain/assistant/intent-rules";
 import { routeExactCatalogSubject, routeExactCommand } from "./rules";
 import { resolveSearchContext } from "./context";
 import { parseModelIntent } from "./model-parser";
@@ -14,15 +16,6 @@ import type {
 import type { IntentCatalogLookup } from "@/lib/ports/intent-catalog";
 
 // 所有入口共用的搜索准入；识别出动作不代表调用方获得对应执行权限。
-export function isSearchResolution(resolution: IntentResolution): boolean {
-  return (
-    ["new_search", "refine_search", "fill_slot"].includes(
-      resolution.routing.action
-    ) &&
-    resolution.routing.confidence >= 0.8
-  );
-}
-
 function guardSearchConstraints(resolution: IntentResolution): IntentResolution {
   if (!isSearchResolution(resolution)) return resolution;
   if (resolution.intent.minPrice !== undefined &&

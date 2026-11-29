@@ -8,13 +8,13 @@
  */
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/auth";
-import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
+import type { ShoppingTask } from "@/contracts/shopping-task";
 import {
   sendAssistantMessageRequest,
   getActiveShoppingTaskRequest,
   getShoppingTaskRequest,
   shoppingTaskActionRequest,
-} from "./api";
+} from "@/features/assistant/client/task-api";
 import type { ChatMessage } from "./types";
 import { applyTaskMessage } from "./message-transition";
 

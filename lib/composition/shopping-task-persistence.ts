@@ -1,0 +1,12 @@
+import "server-only";
+import { createTaskPersistence } from "@/lib/application/shopping-tasks/persistence";
+import { shoppingTaskRepository } from "@/lib/infrastructure/repositories/shopping-task-repository";
+import { transactions } from "@/lib/infrastructure/transaction";
+export const shoppingTaskPersistence = createTaskPersistence(shoppingTaskRepository, transactions);
+export const createTask = shoppingTaskPersistence.create;
+export const getTask = shoppingTaskPersistence.get;
+export const getActiveTask = shoppingTaskPersistence.getActive;
+export const updateTask = shoppingTaskPersistence.update;
+export const taskView = shoppingTaskPersistence.toView;
+export const isOperationStale = shoppingTaskPersistence.isOperationStale;
+export const assertNotTaskQuote = shoppingTaskPersistence.assertNotTaskQuote;

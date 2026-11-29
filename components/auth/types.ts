@@ -1,4 +1,4 @@
-import type { RequestResult } from "@/lib/auth/auth-retry";
+import type { RequestResult } from "@/lib/client/request";
 
 export type AuthUser = { userid: string; username: string; isAuthorized: boolean };
 

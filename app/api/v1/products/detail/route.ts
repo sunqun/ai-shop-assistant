@@ -1,14 +1,16 @@
+import { withRequestContext } from "@/lib/http/request";
+import { productIdSchema } from "@/lib/http/schemas/catalog";
+import { productDetailFailure } from "@/lib/http/errors";
 import { NextResponse } from "next/server";
 import { catalogUseCases } from "@/lib/composition/catalog";
-import { listProductReviews } from "@/lib/catalog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+export const GET = withRequestContext(async function(request: Request) {
   const url = new URL(request.url);
-  const productId = url.searchParams.get("productId")?.trim();
-  if (!productId) {
+  const productId = url.searchParams.get("productId")?.trim() ?? "";
+  if (!productIdSchema.safeParse(productId).success) {
     return NextResponse.json(
       { code: "PRODUCT_ID_REQUIRED", message: "缺少商品 ID。" },
       { status: 400 }
@@ -26,16 +28,7 @@ export async function GET(request: Request) {
         { status: 404 }
       );
     }
-    const page = await listProductReviews(productId, pageSize);
+    const page = await catalogUseCases.reviews(productId, pageSize);
     return NextResponse.json({ product, reviews: page.reviews, nextCursor: page.nextCursor });
-  } catch (error) {
-    console.error(
-      "get product detail failed",
-      error instanceof Error ? error.message : "unknown error"
-    );
-    return NextResponse.json(
-      { code: "PRODUCT_UNAVAILABLE", message: "商品暂时无法加载，请稍后重试。" },
-      { status: 503 }
-    );
-  }
-}
+  } catch (error) { return productDetailFailure(error); }
+});

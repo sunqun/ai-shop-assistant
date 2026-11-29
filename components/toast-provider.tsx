@@ -1,21 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TOAST_EVENT, type ToastMessage } from "@/lib/toast";
+import { subscribeToasts, type ToastMessage } from "@/lib/client/toast";
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   useEffect(() => {
-    function handle(event: Event) {
-      const toast = (event as CustomEvent<ToastMessage>).detail;
+    function handle(toast: ToastMessage) {
       setToasts((current) => [...current, toast]);
       window.setTimeout(() => {
         setToasts((current) => current.filter((item) => item.id !== toast.id));
       }, 4000);
     }
-    window.addEventListener(TOAST_EVENT, handle);
-    return () => window.removeEventListener(TOAST_EVENT, handle);
+    return subscribeToasts(handle);
   }, []);
 
   return (

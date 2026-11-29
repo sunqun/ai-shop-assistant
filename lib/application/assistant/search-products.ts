@@ -4,7 +4,8 @@ import type {
   AssistantSearchPort,
   AssistantSearchResult,
 } from "@/lib/ports/assistant-search";
-import { emptyIntent, isEmptyIntent, isSearchResolution, makeIntentSummary } from "@/lib/intent";
+import { emptyIntent, isEmptyIntent, makeIntentSummary } from "@/lib/intent/intent-utils";
+import { isSearchResolution } from "@/lib/domain/assistant/intent-rules";
 import { normalizeSearchConstraints } from "@/lib/intent/search-constraints";
 
 export function createAssistantSearchUseCase(dependencies: AssistantSearchDependencies): AssistantSearchPort {
@@ -30,23 +31,27 @@ export function createAssistantSearchUseCase(dependencies: AssistantSearchDepend
           data: { products: [], nextCursor: null },
         };
       }
-      const result = await dependencies.searchCatalog({
+      let data;
+      try {
+        data = await dependencies.searchCatalog({
         intent,
         pageSize: input.pageSize,
         cursor: input.cursor,
         ...(input.includeAlternatives ? { includeAlternatives: true } : {}),
       });
-      if (!result.ok) return { ok: false, code: result.error.code, message: result.error.message, retryable: result.error.retryable };
+      } catch {
+        return { ok: false, code: "CATALOG_QUERY_UNAVAILABLE", message: "暂时无法查询商品信息。", retryable: true };
+      }
       dependencies.session.appendTurn(session.sessionId, { query: input.query, intentSummary: makeIntentSummary(intent) });
       dependencies.session.updateSessionContext(session.sessionId, {
-        product: result.data.products.find((product) => product.stock > 0),
-        phase: result.data.clarification ? "needs_clarification" : "search",
+        product: data.products.find((product) => product.stock > 0),
+        phase: data.clarification ? "needs_clarification" : "search",
         dialogue: {
           intent,
           routing: parsed.routing,
-          unresolvedRequired: result.data.clarificationContext?.unresolvedRequired ?? [],
-          unresolvedPreferences: result.data.clarificationContext?.unresolvedPreferences ?? [],
-          pendingSlot: result.data.clarificationContext?.pendingSlot,
+          unresolvedRequired: data.clarificationContext?.unresolvedRequired ?? [],
+          unresolvedPreferences: data.clarificationContext?.unresolvedPreferences ?? [],
+          pendingSlot: data.clarificationContext?.pendingSlot,
         },
       });
       return {
@@ -56,7 +61,7 @@ export function createAssistantSearchUseCase(dependencies: AssistantSearchDepend
         routing: parsed.routing,
         intentSummary: makeIntentSummary(intent),
         reply: parsed.reply,
-        data: result.data,
+        data: data,
       };
     },
   };

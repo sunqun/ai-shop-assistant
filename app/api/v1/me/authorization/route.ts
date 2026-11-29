@@ -1,10 +1,12 @@
+import { withRequestContext } from "@/lib/http/request";
+import { authorizationFailure } from "@/lib/http/errors";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
 import { authUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+export const POST = withRequestContext(async function(request: Request) {
   const session = await readSession();
   if (!session) return NextResponse.json({ error: "请先登录" }, { status: 401 });
   let body: { consent?: unknown };
@@ -26,8 +28,5 @@ export async function POST(request: Request) {
         isAuthorized: user.isAuthorized,
       },
     });
-  } catch (error) {
-    console.error("authorization update failed", error);
-    return NextResponse.json({ error: "授权服务暂不可用" }, { status: 503 });
-  }
-}
+  } catch (error) { return authorizationFailure(error); }
+});

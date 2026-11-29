@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowUp, Check, LoaderCircle, X } from "lucide-react";
-import { SHOPPING_PHASE_LABELS } from "@/lib/domain/shopping-tasks/types";
+import { SHOPPING_PHASE_LABELS } from "@/lib/common/shopping-phase-labels";
 import type { AssistantController } from "./use-assistant";
 
 export function AssistantComposer({ controller }: { controller: AssistantController }) {

@@ -9,10 +9,10 @@
  */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { reconcileAiCartRequest, quoteAiCartRequest, submitAiOrderRequest } from "@/lib/cart-client/api";
-import { addToCart as persistCartItem } from "@/lib/cart-client/cart-client";
+import { reconcileAiCartRequest, quoteAiCartRequest, submitAiOrderRequest } from "@/features/cart/client/api";
+import { addToCart as persistCartItem } from "@/features/cart/client/actions";
 import { useOptionalAuth } from "@/components/auth";
-import { showToast } from "@/lib/toast";
+import { showToast } from "@/lib/client/toast";
 import { ArrowRight, Bot } from "lucide-react";
 import { PaymentLinks } from "@/features/payment-links/components/payment-links-panel";
 import { usePaymentLinks } from "@/features/payment-links/hooks/use-payment-links";

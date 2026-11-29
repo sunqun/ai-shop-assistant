@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
 import { PageShell } from "@/components/page-shell";
-import { addToCart } from "@/lib/cart-client/cart-client";
-import { showToast } from "@/lib/toast";
+import { addToCart } from "@/features/cart/client/actions";
+import { showToast } from "@/lib/client/toast";
 import type { CatalogProduct, CatalogReview } from "./type";
-import { getProductDetailRequest } from "./api";
+import { getProductDetailRequest } from "@/features/catalog/client/api";
 import { ProductGallery } from "./productGallery";
 import { ProductInfo } from "./productInfo";
 import { Reviews } from "./reviews";

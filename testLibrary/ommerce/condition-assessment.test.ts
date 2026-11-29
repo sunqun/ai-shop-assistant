@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CatalogProduct, ProductSearchIntent } from "@/lib/catalog/types";
-import { assessCatalogConditions } from "@/lib/catalog/condition-assessment";
+import { assessCatalogConditions } from "@/lib/composition/catalog";
 
 const mocks = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock("@/lib/llm", () => ({ createLLMFromEnv: () => ({ invoke: mocks.invoke }) }));

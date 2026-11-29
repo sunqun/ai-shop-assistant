@@ -1,12 +1,11 @@
 import "server-only";
 import { createShoppingTaskService } from "@/lib/application/shopping-tasks/service";
-import { createShoppingTaskUseCases } from "@/lib/application/shopping-tasks/use-cases";
-import { runShoppingReAct } from "@/lib/agent/auto-shopping";
+import { runShoppingReAct } from "@/lib/composition/shopping-preparation";
 import { orderSubmissionUseCases } from "@/lib/composition/orders";
 import { paymentLinkUseCases } from "@/lib/composition/payment-links";
 import type { ShoppingTaskOperations } from "@/lib/ports/shopping-task-operations";
 import { userRepository } from "@/lib/infrastructure/repositories/user-repository";
-import { shoppingTaskPersistence } from "@/lib/infrastructure/repositories/shopping-task-repository";
+import { shoppingTaskPersistence } from "@/lib/composition/shopping-task-persistence";
 
 const shoppingTaskOperations: ShoppingTaskOperations = {
   runPreparation: runShoppingReAct,
@@ -19,11 +18,11 @@ const shoppingTaskOperations: ShoppingTaskOperations = {
 
 const service = createShoppingTaskService(shoppingTaskOperations, shoppingTaskPersistence, userRepository);
 
-export const shoppingTaskUseCases = createShoppingTaskUseCases({
+export const shoppingTaskUseCases = {
   ...shoppingTaskPersistence,
   create: service.createShoppingTask,
   act: service.actOnShoppingTask,
-});
+};
 
 export const createShoppingTask = shoppingTaskUseCases.create;
 export const actOnShoppingTask = shoppingTaskUseCases.act;

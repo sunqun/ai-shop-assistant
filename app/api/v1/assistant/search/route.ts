@@ -1,3 +1,7 @@
+import { withRequestContext } from "@/lib/http/request";
+import { searchFailureStatus } from "@/lib/http/errors";
+import { searchRequestSchema } from "@/lib/http/schemas/catalog";
+import { assistantSearchFailure } from "@/lib/http/errors";
 import { NextResponse } from "next/server";
 import { assistantSearchUseCase } from "@/lib/composition";
 
@@ -6,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 type SearchBody = { query?: unknown; cursor?: unknown; pageSize?: unknown; sessionId?: unknown };
 
-export async function POST(request: Request) {
+export const POST = withRequestContext(async function(request: Request) {
   let body: SearchBody;
   try {
     body = (await request.json()) as SearchBody;
@@ -16,21 +20,12 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
-  if (typeof body.query !== "string" || !body.query.trim()) {
-    return NextResponse.json(
-      { code: "INVALID_QUERY", message: "请描述你想找的商品。" },
-      { status: 400 }
-    );
-  }
-  // 页面只能调整返回条数，不能传入排序字段、权重或数据库条件。
-  const pageSize = Math.min(100, Math.max(1, Number(body.pageSize) || 20));
-  const cursor =
-    typeof body.cursor === "string" && body.cursor.length < 500 ? body.cursor : undefined;
-  const sessionId =
-    typeof body.sessionId === "string" && body.sessionId.length < 200 ? body.sessionId : undefined;
+  const parsed = searchRequestSchema.safeParse(body);
+  if(!parsed.success) return NextResponse.json({code:"INVALID_QUERY",message:"请描述你想找的商品。"},{status:400});
+  const {query,pageSize,cursor,sessionId}=parsed.data;
   try {
     const result = await assistantSearchUseCase.search({
-      query: body.query,
+      query,
       pageSize,
       cursor,
       sessionId,
@@ -38,7 +33,7 @@ export async function POST(request: Request) {
     if (!result.ok) {
       return NextResponse.json(
         { code: result.code, message: result.message },
-        { status: result.retryable ? 503 : 400 }
+        { status: searchFailureStatus(result.retryable) }
       );
     }
     return NextResponse.json({
@@ -51,14 +46,5 @@ export async function POST(request: Request) {
       clarification: result.data.clarification,
       clarificationContext: result.data.clarificationContext,
     });
-  } catch (error) {
-    console.error(
-      "assistant product search failed",
-      error instanceof Error ? error.message : "unknown error"
-    );
-    return NextResponse.json(
-      { code: "ASSISTANT_SEARCH_UNAVAILABLE", message: "助手暂时无法完成商品检索，请稍后重试。" },
-      { status: 503 }
-    );
-  }
-}
+  } catch (error) { return assistantSearchFailure(error); }
+});

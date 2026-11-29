@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RequestResult } from "@/lib/auth/auth-retry";
+import type { RequestResult } from "@/lib/client/request";
 import { AuthContext } from "./context";
 import { LoginDialog } from "./login-dialog";
 import type { AuthUser } from "./types";
@@ -13,8 +13,7 @@ import {
   registerRequest,
 } from "./api";
 
-type AuthRetryRequest = { resume: () => void; cancel: () => void };
-const AUTH_REQUIRED_EVENT = "auth-required";
+import { registerAuthRecovery, type AuthRetryRequest } from "@/lib/client/auth-recovery";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -23,14 +22,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const pendingAuthRetry = useRef<AuthRetryRequest | null>(null);
 
   useEffect(() => {
-    const handleAuthRequired = (event: Event) => {
-      const request = (event as CustomEvent<AuthRetryRequest>).detail;
+    const unregister = registerAuthRecovery((request) => {
       pendingAuthRetry.current?.cancel();
       pendingAuthRetry.current = request;
       setLoginOpen(true);
-    };
-    window.addEventListener(AUTH_REQUIRED_EVENT, handleAuthRequired);
-    return () => window.removeEventListener(AUTH_REQUIRED_EVENT, handleAuthRequired);
+    });
+    return () => { unregister(); pendingAuthRetry.current?.cancel(); pendingAuthRetry.current = null; };
   }, []);
 
   const closeLogin = useCallback(() => {

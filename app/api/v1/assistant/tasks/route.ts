@@ -1,18 +1,15 @@
+import { withRequestContext } from "@/lib/http/request";
+import { toTaskDto } from "@/lib/http/views";
+import { schema } from "./schema";
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { shoppingTaskResponse, shoppingTaskResultResponse } from "@/lib/http/shopping-task-http";
 import { shoppingTaskUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const schema = z
-  .object({
-    query: z.string().trim().min(1).max(1000),
-    idempotencyKey: z.string().uuid(),
-  })
-  .strict();
 
-export async function POST(request: Request) {
+
+export const POST = withRequestContext(async function(request: Request) {
   return shoppingTaskResponse(async (userid) => {
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success)
@@ -25,11 +22,11 @@ export async function POST(request: Request) {
       202
     );
   });
-}
+});
 
-export async function GET() {
+export const GET = withRequestContext(async function() {
   return shoppingTaskResponse(async (userid) => {
     const task = await shoppingTaskUseCases.getActive(userid);
-    return NextResponse.json({ task: task ? shoppingTaskUseCases.toView(task) : null });
+    return NextResponse.json({ task: task ? toTaskDto(shoppingTaskUseCases.toView(task)) : null });
   });
-}
+});

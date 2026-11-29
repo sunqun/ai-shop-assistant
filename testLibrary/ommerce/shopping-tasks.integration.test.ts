@@ -10,13 +10,13 @@ import {
   updateTask,
   getActiveTask,
   taskView,
-} from "@/lib/infrastructure/repositories/shopping-task-persistence";
-import type { ShoppingPreparationControl } from "@/lib/agent/auto-shopping";
+} from "@/lib/composition/shopping-task-persistence";
+import type { ShoppingPreparationControl } from "@/lib/composition/shopping-preparation";
 import type { CatalogProduct } from "@/lib/catalog";
 import type { QuoteToolOutput } from "@/lib/mcp/types";
 
 const mocks = vi.hoisted(() => ({ prepare: vi.fn(), order: vi.fn(), link: vi.fn() }));
-vi.mock("@/lib/agent/auto-shopping", () => ({ runShoppingReAct: mocks.prepare }));
+vi.mock("@/lib/composition/shopping-preparation", () => ({ runShoppingReAct: mocks.prepare }));
 vi.mock("@/lib/composition/orders", () => ({ orderSubmissionUseCases: { submitAiOrder: mocks.order } }));
 vi.mock("@/lib/composition/payment-links", () => ({ paymentLinkUseCases: { create: mocks.link } }));
 

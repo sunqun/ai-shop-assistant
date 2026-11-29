@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@/components/toast-provider";
 
-vi.mock("@/lib/cart-client/api", () => ({
+vi.mock("@/features/cart/client/api", () => ({
   reconcileAiCartRequest: vi.fn(async () => ({
     success: true,
     data: {

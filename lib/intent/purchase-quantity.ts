@@ -1,4 +1,4 @@
-import { parseNumericValue } from "@/lib/catalog/measurement";
+import { parseNumericValue } from "@/lib/domain/catalog/measurement";
 import type { ProductSearchIntent } from "@/lib/catalog/types";
 
 const QUANTITY_PATTERN = /([-−－]?\d+(?:\.\d+)?|[零〇一二两兩三四五六七八九十百千万萬]+)\s*(?:个|個|件|台|副|盒|包|瓶|套|支|枚|份|袋|双|雙)(?!套|装|裝|月|小时|小時)/gu;

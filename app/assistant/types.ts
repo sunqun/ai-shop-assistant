@@ -1,8 +1,8 @@
-import type { CatalogProduct } from "@/lib/catalog";
-import type { ReviewAnalysisReport } from "@/lib/domain/reviews/types";
+import type { CatalogProduct } from "@/contracts/catalog";
+import type { ReviewAnalysisReport } from "@/contracts/reviews";
 
 export type AssistantResult = {
-  differences?: import("@/lib/catalog/types").ProductDifference[];
+  differences?: import("@/contracts/catalog").ProductDifference[];
   status?:
     | "ready_for_confirmation"
     | "ordered"

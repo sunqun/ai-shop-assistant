@@ -1,4 +1,4 @@
-import type { CatalogProduct, CatalogReview } from "@/lib/catalog";
+import type { CatalogProduct, CatalogReview } from "@/contracts/catalog";
 
 export type { CatalogProduct, CatalogReview };
 

@@ -1,4 +1,4 @@
-import type { ProductDifference } from "@/lib/catalog/types";
+import type { ProductDifference } from "@/contracts/catalog";
 
 const FALLBACK_HINT =
   "这项要求暂时还无法全部满足，你可以查看商品详情，接受当前商品的话就确认下单";

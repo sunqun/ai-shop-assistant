@@ -10,11 +10,7 @@ import { createCommerceUseCases } from "@/lib/application/commerce/use-cases";
 import { cartUseCases } from "@/lib/composition/cart";
 import { quoteUseCases } from "@/lib/composition/quotes";
 import { orderSubmissionUseCases } from "@/lib/composition/orders";
-import { shoppingTaskQuoteGuard } from "@/lib/infrastructure/repositories/shopping-task-repository";
-import { createAssistantSearchUseCase } from "@/lib/application/assistant/search-products";
-import { assistantSearchDependencies } from "@/lib/infrastructure/assistant/search-products-agent";
-import { createAssistantMessageUseCase } from "@/lib/application/assistant/handle-message";
-import { assistantMessageAgentAdapter } from "@/lib/infrastructure/assistant/dialogue-message";
+import { shoppingTaskPersistence } from "@/lib/composition/shopping-task-persistence";
 export { shoppingTaskUseCases } from "@/lib/composition/shopping-task";
 export { paymentLinkUseCases } from "@/lib/composition/payment-links";
 
@@ -41,9 +37,9 @@ export const commerceUseCases = createCommerceUseCases({
   reconcile: cartUseCases.reconcile,
   quote: quoteUseCases.quote,
   submitOrder: orderSubmissionUseCases.submitAiOrder,
-  taskQuoteGuard: shoppingTaskQuoteGuard,
+  taskQuoteGuard: shoppingTaskPersistence,
 });
 
-export const assistantSearchUseCase = createAssistantSearchUseCase(assistantSearchDependencies);
+export { assistantSearchUseCase } from "@/lib/composition/assistant-search";
 
-export const assistantMessageUseCase = createAssistantMessageUseCase(assistantMessageAgentAdapter);
+export { assistantMessageUseCase } from "@/lib/composition/assistant-message";

@@ -1,5 +1,2 @@
-export class PaymentLinkError extends Error {
-  constructor(public readonly code: string) {
-    super(code);
-  }
-}
+import { AppError } from "@/lib/errors";
+export class PaymentLinkError extends AppError {}

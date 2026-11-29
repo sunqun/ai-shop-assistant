@@ -1,16 +1,18 @@
 "use client";
 
+import { getProductsByIdsRequest } from "@/features/catalog/client/api";
+import { invalidateCart } from "@/features/cart/client/invalidation";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth";
 import type { CartLine, CatalogProduct, CartQuote, UserCartItem } from "./type";
 import {
   fetchCartRequest,
-  getProductsRequest,
   quoteCartRequest,
   reconcileCartRequest,
   submitOrderRequest,
-} from "./api";
+} from "@/features/cart/client/api";
 
 /** 普通购物车页面状态：目录、购物车、报价、勾选与下单。 */
 export function useCart() {
@@ -47,7 +49,7 @@ export function useCart() {
     let active = true;
     setCatalogLoading(true);
     setCatalogError(false);
-    getProductsRequest(productIdsKey ? productIdsKey.split(",") : [])
+    getProductsByIdsRequest(productIdsKey ? productIdsKey.split(",") : [])
       .then((result) => {
         if (!active) return;
         if (!result.success) { setCatalogError(true); return; }
@@ -145,6 +147,7 @@ export function useCart() {
       setInventoryState("error");
       return;
     }
+    invalidateCart();
     const bySku = new Map(
       result.data.allocations.map((allocation) => [allocation.skuId, allocation])
     );
@@ -196,7 +199,7 @@ export function useCart() {
       setIdempotencyKey((current) => current || crypto.randomUUID());
       return;
     }
-    window.dispatchEvent(new CustomEvent("cart-updated"));
+    invalidateCart();
     router.push("/orders");
   }
 

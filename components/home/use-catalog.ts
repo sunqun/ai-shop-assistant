@@ -2,8 +2,9 @@
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { CatalogCategory, CatalogProduct, GetProductsParams } from "./type";
-import { addToCart, animateProductToCart } from "@/lib/cart-client/cart-client";
-import { getCategoriesRequest, getProductsRequest } from "./api";
+import { animateProductToCart } from "@/features/cart/components/cart-animation";
+import { addToCart } from "@/features/cart/client/actions";
+import { getCategoriesRequest, getProductsRequest } from "@/features/catalog/client/api";
 
 const PAGE_SIZE = 20;
 

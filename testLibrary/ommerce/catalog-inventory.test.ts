@@ -6,7 +6,8 @@ vi.mock("@/lib/repository/db", () => ({
   getDbPool: () => ({ query }),
 }));
 
-import { getCatalogProduct, searchCatalogProducts } from "@/lib/catalog";
+import { getCatalogProduct } from "@/lib/infrastructure/repositories/product-repository";
+import { searchCatalogProducts } from "@/lib/composition/catalog";
 
 afterEach(() => query.mockReset());
 

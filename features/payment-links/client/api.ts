@@ -1,4 +1,4 @@
-import { request, type RequestResult } from "@/lib/auth/auth-retry";
+import { request, type RequestResult } from "@/lib/client/request";
 import type { PaymentLinkView } from "../types";
 
 export async function listPaymentLinksRequest(): Promise<RequestResult<PaymentLinkView[]>> {

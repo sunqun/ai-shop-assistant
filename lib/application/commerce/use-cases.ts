@@ -7,7 +7,7 @@ export function createCommerceUseCases<
   TReconcileResult,
   TQuoteInput,
   TQuoteResult,
-  TOrderInput,
+  TOrderInput extends { userid: string; quoteId: string },
   TOrderResult,
 >(dependencies: {
   reconcile: UseCase<TReconcileInput, TReconcileResult>;
@@ -18,7 +18,10 @@ export function createCommerceUseCases<
   return {
     reconcile: dependencies.reconcile,
     quote: dependencies.quote,
-    submitOrder: dependencies.submitOrder,
+    submitOrder: async (input: TOrderInput) => {
+      await dependencies.taskQuoteGuard.assertNotTaskQuote(input.userid, input.quoteId);
+      return dependencies.submitOrder(input);
+    },
     assertNotTaskQuote: dependencies.taskQuoteGuard.assertNotTaskQuote,
   };
 }

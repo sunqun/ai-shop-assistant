@@ -36,9 +36,9 @@ export function createReviewAnalysisService(dependencies: ReviewAnalysisDependen
   ): Promise<ReviewAnalysisResult> {
     const record = await dependencies.progress.get(input.userid, input.taskId);
     if (!record.data.product)
-      throw new ShoppingTaskError("REVIEW_PRODUCT_REQUIRED", "请先确定当前商品，再分析评论。", 400);
+      throw new ShoppingTaskError("REVIEW_PRODUCT_REQUIRED", "请先确定当前商品，再分析评论。");
     const product = await dependencies.catalog.getProduct(record.data.product.id);
-    if (!product) throw new ShoppingTaskError("PRODUCT_NOT_FOUND", "当前商品已不存在。", 404);
+    if (!product) throw new ShoppingTaskError("PRODUCT_NOT_FOUND", "当前商品已不存在。");
     const token = randomUUID();
     let acquired = false,
       reused = false,

@@ -1,4 +1,5 @@
-import { SHOPPING_PHASE_LABELS, type ShoppingTask } from "@/lib/domain/shopping-tasks/types";
+import { SHOPPING_PHASE_LABELS } from "@/lib/common/shopping-phase-labels";
+import { type ShoppingTask } from "@/contracts/shopping-task";
 import type { ChatMessage } from "./types";
 
 const CANCELLATION_PHASES: readonly ShoppingTask["phase"][] = [

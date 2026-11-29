@@ -12,7 +12,7 @@ vi.mock("@/lib/agent/dialogue-agent", () => ({ handleAssistantMessage: mocks.mes
 import { POST as actionPost } from "@/app/api/v1/assistant/tasks/[taskId]/[action]/route";
 import { POST as messagePost } from "@/app/api/v1/assistant/messages/route";
 import { POST as createPost } from "@/app/api/v1/assistant/tasks/route";
-import { readApiResponse, ApiRequestError } from "@/lib/auth/auth-retry";
+import { readApiResponse, ApiRequestError } from "@/lib/client/request";
 
 const taskId = "ab478930-b0b7-4817-9cfc-103cb62db75c";
 const quoteId = "dc95dfd5-36b9-4bdf-ac0a-ca2817ef9c34";

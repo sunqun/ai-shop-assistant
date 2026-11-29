@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 const mocks = vi.hoisted(() => ({ resolve: vi.fn(), active: vi.fn(), get: vi.fn(), create: vi.fn(), act: vi.fn(), reviews: vi.fn(), update: vi.fn() }));
 vi.mock("@/lib/intent", async (original) => ({ ...(await original<object>()), resolveAssistantIntent: mocks.resolve }));
-vi.mock("@/lib/infrastructure/repositories/shopping-task-persistence", () => ({ getActiveTask: mocks.active, getTask: mocks.get, taskView: (record: unknown) => record, updateTask: mocks.update }));
+vi.mock("@/lib/composition/shopping-task-persistence", () => ({ getActiveTask: mocks.active, getTask: mocks.get, taskView: (record: unknown) => record, updateTask: mocks.update }));
 vi.mock("@/lib/composition/shopping-task", () => ({ createShoppingTask: mocks.create, actOnShoppingTask: mocks.act }));
 vi.mock("@/lib/reviews/analysis-service", () => ({ analyzeCurrentProductReviews: mocks.reviews }));
 import { handleAssistantMessage } from "@/lib/agent/dialogue-agent";

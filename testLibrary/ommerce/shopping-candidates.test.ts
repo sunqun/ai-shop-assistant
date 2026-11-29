@@ -11,7 +11,7 @@ vi.mock("@/lib/repository/db", () => ({
 vi.mock("@/lib/llm", () => ({
   createLLMFromEnv: () => ({ invoke: mocks.invoke }),
 }));
-import { searchShoppingProducts } from "@/lib/catalog/products";
+import { searchShoppingProducts } from "@/lib/composition/catalog";
 import type { ProductSearchIntent } from "@/lib/catalog/types";
 
 function row(patch: Record<string, unknown> = {}) {

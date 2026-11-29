@@ -1,4 +1,4 @@
-import { request, type RequestResult } from "@/lib/auth/auth-retry";
+import { request, type RequestResult } from "@/lib/client/request";
 import type { PaymentLinkLookupResponse, PaymentLinkOrderResponse } from "./type";
 
 /** 查询支付短链信息 */

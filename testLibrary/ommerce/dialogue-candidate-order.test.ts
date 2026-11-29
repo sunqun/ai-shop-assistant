@@ -2,7 +2,7 @@
 import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TaskRecord, ShoppingTaskData } from "@/lib/domain/shopping-tasks/types";
-import type { ShoppingPreparationControl } from "@/lib/agent/auto-shopping";
+import type { ShoppingPreparationControl } from "@/lib/composition/shopping-preparation";
 import { TERMINAL_PHASES } from "@/lib/domain/shopping-tasks/types";
 import { dialogue, intent, product } from "../intent/fixtures";
 
@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   records: [] as TaskRecord[],
 }));
 vi.mock("@/lib/intent/model-parser", () => ({ parseModelIntent: mocks.parse }));
-vi.mock("@/lib/agent/auto-shopping", () => ({
+vi.mock("@/lib/composition/shopping-preparation", () => ({
   runShoppingReAct: mocks.prepare,
 }));
 vi.mock("@/lib/reviews/analysis-service", () => ({
@@ -29,9 +29,9 @@ vi.mock("@/lib/repository/db", () => ({
     ],
   }),
 }));
-vi.mock("@/lib/infrastructure/repositories/shopping-task-persistence", async (original) => {
+vi.mock("@/lib/composition/shopping-task-persistence", async (original) => {
   const store =
-    await original<typeof import("@/lib/infrastructure/repositories/shopping-task-persistence")>();
+    await original<typeof import("@/lib/composition/shopping-task-persistence")>();
   const find = (userid: string, taskId: string) => {
     const record = mocks.records.find(
       (item) => item.userid === userid && item.taskId === taskId,
@@ -40,7 +40,6 @@ vi.mock("@/lib/infrastructure/repositories/shopping-task-persistence", async (or
       throw new ShoppingTaskError(
         "TASK_NOT_FOUND",
         "购物任务不存在。",
-        404,
       );
     return record;
   };

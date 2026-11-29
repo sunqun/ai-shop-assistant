@@ -1,0 +1,12 @@
+import { z } from "zod";
+const version = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
+const key = z.string().min(1).max(128);
+const toolKey = key.regex(/^[A-Za-z0-9._:-]+$/);
+const productId = z.string().regex(/^[A-Za-z0-9._-]{1,100}$/);
+export const cartRequestSchema = z.object({ items: z.array(z.object({ id: z.unknown().optional(), quantity: z.unknown().optional() })), idempotencyKey: key });
+export const aiCartRequestSchema = z.object({ items: z.array(z.object({ id: productId, quantity: z.number().int().min(1).max(2147483647) })).max(100), idempotencyKey: toolKey });
+export const quoteRequestSchema = z.object({ cartVersion: version, selectedSkuIds: z.array(z.string().min(1).max(100)).min(1).max(1000).refine(ids => new Set(ids).size === ids.length).optional() });
+export const orderRequestSchema = z.object({ cartVersion: version, quoteId: z.string().regex(/^[0-9a-f-]{36}$/i), idempotencyKey: toolKey });
+export const aiOrderRequestSchema = orderRequestSchema.extend({ quoteId: z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i) });
+export const paymentLinkRequestSchema = z.object({productId, quantity:z.number().int().min(1).max(99)});
+export const handoffOrderSchema = z.object({token:z.string(), paymentPassword:z.string(), idempotencyKey:z.string()});

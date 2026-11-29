@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { request } from "@/lib/auth/auth-retry";
-import { showToast } from "@/lib/toast";
+import { request } from "@/lib/client/request";
+import { showToast } from "@/lib/client/toast";
 
-vi.mock("@/lib/toast", () => ({ showToast: vi.fn() }));
+vi.mock("@/lib/client/toast", () => ({ showToast: vi.fn() }));
 
 const errorBody = { code: "QUOTE_EXPIRED", message: "报价已失效", requestId: "request-123" };
 

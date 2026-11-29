@@ -1,4 +1,4 @@
-import { request, type RequestResult } from "@/lib/auth/auth-retry";
+import { request, type RequestResult } from "@/lib/client/request";
 import type { AuthUser } from "./types";
 
 export function fetchSessionRequest(): Promise<RequestResult<{ user: AuthUser | null }>> {

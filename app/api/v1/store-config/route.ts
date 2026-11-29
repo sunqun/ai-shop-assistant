@@ -1,8 +1,9 @@
+import { withRequestContext } from "@/lib/http/request";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export const GET = withRequestContext(async function() {
   return NextResponse.json({
     promotionRules: [
       {
@@ -22,4 +23,4 @@ export async function GET() {
       },
     ],
   });
-}
+});

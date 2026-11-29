@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeMeasurement, parseNumericReply, parseNumericValue } from "@/lib/catalog/measurement";
+import { normalizeMeasurement, parseNumericReply, parseNumericValue } from "@/lib/domain/catalog/measurement";
 import { findNumericConstraintConflict, validateConstraintEvidence } from "@/lib/intent/search-constraints";
 import { mergeIntent } from "@/lib/intent/intent-utils";
 import type { NumericSpecConstraint } from "@/lib/catalog/types";

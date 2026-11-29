@@ -1,5 +1,4 @@
 import type { CatalogProduct, ProductSearchIntent, ProductSearchPage } from "@/lib/catalog";
-import type { CatalogSearchToolOutput, McpToolResult } from "@/lib/mcp/types";
 import type { DialogueContext, IntentHistoryTurn, IntentResolution, SearchResolution, IntentRouting } from "@/lib/intent/type";
 
 export type AssistantSearchInput = {
@@ -55,5 +54,5 @@ export type AssistantSearchDependencies = {
     pageSize: number;
     cursor?: string;
     includeAlternatives?: boolean;
-  }) => Promise<McpToolResult<CatalogSearchToolOutput>>;
+  }) => Promise<ProductSearchPage>;
 };

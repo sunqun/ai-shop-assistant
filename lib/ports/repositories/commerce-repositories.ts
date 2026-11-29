@@ -37,7 +37,7 @@ export interface CartRepository {
   incrementVersion(tx: TransactionContext, cartId: string): Promise<void>;
 }
 export interface InventoryRepository {
-  expired(tx: TransactionContext): Promise<Reservation[]>;
+  expired(tx: TransactionContext, limit?: number): Promise<Reservation[]>;
   cartReservations(tx: TransactionContext, cartId: string): Promise<Reservation[]>;
   lockSkus(tx: TransactionContext, skuIds: string[]): Promise<StockRecord[]>;
   lockReservations(tx: TransactionContext, skuIds: string[]): Promise<Reservation[]>;
@@ -68,7 +68,7 @@ export interface InventoryRepository {
       skuId: string;
       type: Exclude<Reservation["status"], "ACTIVE"> | "RESERVED";
       quantity: number;
-      requestKey: string;
+      requestKey: string | null;
     }
   ): Promise<void>;
 }

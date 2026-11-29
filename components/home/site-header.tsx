@@ -7,7 +7,7 @@ import { LoginButton } from "@/components/auth";
 import { CartCount } from "@/components/cart-count";
 import { Bot, Check, ShoppingCart, Store, Tag } from "lucide-react";
 import { PromotionRule } from "./type";
-import { getStoreConfigRequest } from "./api";
+import { getStoreConfigRequest } from "@/features/catalog/client/api";
 
 export function SiteHeader() {
   const router = useRouter();

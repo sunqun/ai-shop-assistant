@@ -17,8 +17,8 @@ import type { DialogueSnapshot } from "@/lib/intent/type";
 import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 import { createShoppingTaskSideEffects } from "./side-effects";
-import { applyShoppingTaskTransition, type ShoppingTaskAction } from "./action-transition";
-export type { ShoppingTaskAction } from "./action-transition";
+import { applyShoppingTaskTransition, type ShoppingTaskAction } from "@/lib/domain/shopping-tasks/action-transition";
+export type { ShoppingTaskAction } from "@/lib/domain/shopping-tasks/action-transition";
 
 export function createShoppingTaskService(
   shoppingTaskOperations: ShoppingTaskOperations,
@@ -43,8 +43,7 @@ async function createShoppingTask(input: {
   if (!(await authorization.isAuthorized(input.userid)))
     throw new ShoppingTaskError(
       "AUTHORIZATION_REQUIRED",
-      "请先完成 AI 下单授权后使用购物流程。",
-      403
+      "请先完成 AI 下单授权后使用购物流程。"
     );
   return persistence.toView(
     await persistence.create({
@@ -67,6 +66,7 @@ async function actOnShoppingTask(
     operation = applyShoppingTaskTransition({
       current,
       action,
+      now: Date.now(),
       token,
       submissionDelayMs: SUBMISSION_DELAY_MS,
       confirmation,

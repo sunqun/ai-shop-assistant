@@ -1,4 +1,4 @@
-import type { UserOrderView } from "@/lib/application/orders/types";
+import type { UserOrderView } from "@/contracts/orders";
 
 export type { UserOrderView };
 

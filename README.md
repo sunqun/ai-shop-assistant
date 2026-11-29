@@ -98,7 +98,6 @@ npm run dev
 | `lib/repository/` | 数据库连接池、购物车、报价、订单、优惠资格及交接链接服务 |
 | `lib/pricing-domain.ts` | 唯一价格规则实现与金额转换/小计 |
 | `lib/inventory-domain.ts` | 库存请求归一化与可分配数量计算 |
-| `lib/reviews/` | 评论分批分析、报告归纳与进度快照 |
 | `lib/cart-client/` | 网页购物车请求与客户端操作封装 |
 | `db/` | 数据库结构（`ddl.sql`）与种子数据（`dml.sql`） |
 | `testLibrary/` | 自动化用例（`auth` / `domain` / `intent` / `ommerce`） |

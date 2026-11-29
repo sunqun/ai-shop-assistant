@@ -16,9 +16,10 @@ function reservation(row: RowDataPacket): Reservation {
 }
 
 export const inventoryRepository: InventoryRepository = {
-  async expired(tx) {
+  async expired(tx, limit) {
     const [rows] = await transactionConnection(tx).query<RowDataPacket[]>(
-      "SELECT cart_id, sku_id, reserved_quantity, status, expires_at FROM inventory_reservations WHERE status = 'ACTIVE' AND expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP ORDER BY sku_id, cart_id"
+      `SELECT cart_id, sku_id, reserved_quantity, status, expires_at FROM inventory_reservations WHERE status = 'ACTIVE' AND expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP ORDER BY sku_id, cart_id${limit === undefined ? "" : " LIMIT ?"}`,
+      limit === undefined ? [] : [limit]
     );
     return rows.map(reservation);
   },

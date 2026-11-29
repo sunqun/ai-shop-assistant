@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { showToast } from "@/lib/toast";
+import { showToast } from "@/lib/client/toast";
 import {
   createPaymentLinkRequest,
   deletePaymentLinkRequest,

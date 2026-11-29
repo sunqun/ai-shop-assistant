@@ -1,4 +1,4 @@
-import { assistantSearchUseCase } from "@/lib/composition";
+import { assistantSearchUseCase } from "@/lib/composition/assistant-search";
 import type { AssistantSearchResult } from "@/lib/ports/assistant-search";
 import type { SearchResolution } from "@/lib/intent/type";
 

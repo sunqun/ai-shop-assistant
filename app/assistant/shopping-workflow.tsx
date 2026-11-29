@@ -1,8 +1,6 @@
 import { Bot } from "lucide-react";
-import {
-  SHOPPING_PHASE_LABELS,
-  type ShoppingPhase,
-} from "@/lib/domain/shopping-tasks/types";
+import { SHOPPING_PHASE_LABELS } from "@/lib/common/shopping-phase-labels";
+import { type ShoppingPhase } from "@/contracts/shopping-task";
 
 export function ShoppingWorkflow({ phase }: { phase?: ShoppingPhase }) {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { showToast } from "@/lib/toast";
+import { showToast } from "@/lib/client/toast";
 import type { PaymentLinkView } from "../types";
 
 function paymentLinkUrl(link: PaymentLinkView) {

@@ -1,12 +1,14 @@
-import type { ShoppingTask, ShoppingTaskData, TaskRecord } from "@/lib/domain/shopping-tasks/types";
-
-export type ShoppingTaskCreateInput = {
-  userid: string;
-  query: string;
-  idempotencyKey: string;
-  data?: ShoppingTaskData;
+import type { TaskRecord, ShoppingTaskData, ShoppingTask } from "@/lib/domain/shopping-tasks/types";
+import type { TransactionContext } from "@/lib/ports/transaction";
+export type ShoppingTaskCreateInput = { userid: string; query: string; idempotencyKey: string; data?: ShoppingTaskData };
+export type ShoppingTaskRepository = {
+  get(tx: TransactionContext, userid: string, taskId: string, lock?: boolean): Promise<TaskRecord | null>;
+  active(tx: TransactionContext, userid: string): Promise<TaskRecord | null>;
+  byRequest(tx: TransactionContext, userid: string, key: string): Promise<TaskRecord | null>;
+  insert(tx: TransactionContext, task: TaskRecord, key: string): Promise<boolean>;
+  save(tx: TransactionContext, task: TaskRecord): Promise<void>;
+  quoteTask(tx: TransactionContext, userid: string, quoteId: string): Promise<string | null>;
 };
-
 export type ShoppingTaskPersistence = {
   create(input: ShoppingTaskCreateInput): Promise<TaskRecord>;
   get(userid: string, taskId: string): Promise<TaskRecord>;
@@ -14,13 +16,4 @@ export type ShoppingTaskPersistence = {
   update(userid: string, taskId: string, mutate: (task: TaskRecord) => void): Promise<TaskRecord>;
   toView(task: TaskRecord): ShoppingTask;
   isOperationStale(task: TaskRecord): boolean;
-};
-
-export type ShoppingTaskRepository<TCreateInput, TTask, TRecord, TAction, TConfirmation> = {
-  create(input: TCreateInput): Promise<TTask>;
-  get(userid: string, taskId: string): Promise<TRecord>;
-  getActive(userid: string): Promise<TRecord | null>;
-  update<T>(userid: string, taskId: string, mutate: (task: TRecord) => Promise<T> | T): Promise<TRecord>;
-  act(userid: string, taskId: string, action: TAction, confirmation?: TConfirmation): Promise<TTask>;
-  toView(task: TRecord): TTask;
 };

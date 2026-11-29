@@ -1,3 +1,5 @@
+import { withRequestContext } from "@/lib/http/request";
+import { actionSchema, confirmationSchema } from "./schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { shoppingTaskResponse, shoppingTaskResultResponse } from "@/lib/http/shopping-task-http";
@@ -6,19 +8,10 @@ import { shoppingTaskUseCases } from "@/lib/composition";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
-const actionSchema = z.enum([
-  "advance",
-  "cancel",
-  "confirm",
-  "retry-link",
-  "recover",
-  "resume-after-reviews",
-]);
-const confirmationSchema = z
-  .object({ cartVersion: z.number().int().positive(), quoteId: z.string().uuid() })
-  .strict();
 
-export async function POST(
+
+
+export const POST = withRequestContext(async function(
   request: Request,
   context: { params: Promise<{ taskId: string; action: string }> }
 ) {
@@ -44,4 +37,4 @@ export async function POST(
       task: await shoppingTaskUseCases.act(userid, taskId, parsed.data, confirmation),
     });
   });
-}
+});

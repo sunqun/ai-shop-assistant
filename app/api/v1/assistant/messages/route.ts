@@ -1,23 +1,15 @@
+import { withRequestContext } from "@/lib/http/request";
+import { toAssistantMessageDto } from "@/lib/http/views";
+import { schema } from "./schema";
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { shoppingTaskResponse, shoppingTaskResultResponse } from "@/lib/http/shopping-task-http";
 import { assistantMessageUseCase } from "@/lib/composition";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
-const schema = z
-  .object({
-    query: z.string().trim().min(1).max(1000),
-    idempotencyKey: z.string().uuid(),
-    taskId: z.string().uuid().optional(),
-    quote: z
-      .object({ quoteId: z.string().min(1).max(100), cartVersion: z.number().int().nonnegative() })
-      .strict()
-      .optional(),
-  })
-  .strict();
-export async function POST(request: Request) {
+
+export const POST = withRequestContext(async function(request: Request) {
   return shoppingTaskResponse(async (userid) => {
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success)
@@ -25,6 +17,6 @@ export async function POST(request: Request) {
         { code: "INVALID_MESSAGE", message: "请提供有效的消息和任务上下文。" },
         { status: 400 }
       );
-    return shoppingTaskResultResponse(await assistantMessageUseCase.handle({ ...parsed.data, userid }));
+    return shoppingTaskResultResponse(toAssistantMessageDto(await assistantMessageUseCase.handle({ ...parsed.data, userid })));
   });
-}
+});
