@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import type { AgentProduct, AgentReview } from "./types";
+import type { AgentProduct, AgentReview } from "../types";
 
 export function ProductDetailDialog({
   product,

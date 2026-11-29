@@ -3,7 +3,7 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { useAuth } from "@/components/auth/context";
 import { addToCart } from "@/lib/cart-client/cart-client";
-import { createPaymentLinkRequest, listPaymentLinksRequest } from "@/components/assistant-docker/api";
+import { createPaymentLinkRequest, listPaymentLinksRequest } from "@/features/payment-links/client/api";
 import { showToast } from "@/lib/toast";
 
 vi.mock("@/lib/toast", () => ({ showToast: vi.fn() }));

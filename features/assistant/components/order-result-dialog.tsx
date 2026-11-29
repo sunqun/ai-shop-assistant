@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import type { OrderReceipt } from "./types";
+import type { OrderReceipt } from "../types";
 
 function formatMinor(value: number) {
   return `NT$${Math.round(value / 100).toLocaleString()}`;

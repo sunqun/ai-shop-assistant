@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { AssistantDocker } from "@/components/assistant-docker";
+import { AssistantDocker } from "@/features/assistant/components/assistant-dock";
 import type { CatalogCategory, CatalogProduct, GetProductsParams } from "../components/home/type";
 import { addToCart, animateProductToCart } from "@/lib/cart-client/cart-client";
 import { getCategoriesRequest, getProductsRequest } from "../components/home/api";

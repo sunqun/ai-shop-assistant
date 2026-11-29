@@ -25,7 +25,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
-import { AssistantDocker } from "@/components/assistant-docker";
+import { AssistantDocker } from "@/features/assistant/components/assistant-dock";
 
 const product = {
   id: "desk-kit",

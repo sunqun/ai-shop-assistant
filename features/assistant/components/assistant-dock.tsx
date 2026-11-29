@@ -8,158 +8,31 @@
  * 可独立使用，也可通过 embedded 内嵌到其它页面。
  */
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { reconcileAiCartRequest, quoteAiCartRequest, submitAiOrderRequest } from "@/lib/cart-client/api";
 import { addToCart as persistCartItem } from "@/lib/cart-client/cart-client";
 import { useOptionalAuth } from "@/components/auth";
-import {
-  createPaymentLinkRequest,
-  deletePaymentLinkRequest,
-  listPaymentLinksRequest,
-} from "./api";
 import { showToast } from "@/lib/toast";
 import { ArrowRight, Bot } from "lucide-react";
-import { getProductDetailRequest, searchProductsRequest } from "./api";
-import { PaymentLinks } from "./payment-link";
-import { ProductDetailDialog } from "./product-detail";
-import { OrderResultDialog } from "./order-result";
-import type { AgentProduct, AgentReview, OrderReceipt, PaymentLinkView } from "./types";
+import { PaymentLinks } from "@/features/payment-links/components/payment-links-panel";
+import { usePaymentLinks } from "@/features/payment-links/hooks/use-payment-links";
+import { ProductDetailDialog } from "./product-detail-dialog";
+import { OrderResultDialog } from "./order-result-dialog";
+import { useAssistantSearch } from "../hooks/use-assistant-search";
+import type { AgentProduct, OrderReceipt } from "../types";
 
 export function AssistantDocker({ embedded = false }: { embedded?: boolean }) {
   const router = useRouter();
   const auth = useOptionalAuth();
   const user = auth?.user ?? null;
-  // 搜索相关状态：输入、已提交查询、结果列表、分页游标、会话、历史。
   const [query, setQuery] = useState("");
-  const [submittedQuery, setSubmittedQuery] = useState("");
-  const [searchReply, setSearchReply] = useState("");
-  const [products, setProducts] = useState<AgentProduct[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [sessionId, setSessionId] = useState<string | null>(null);
-  const [history, setHistory] = useState<Array<{ query: string; summary: string }>>([]);
-  const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
-  // 交互相关状态：数量、加购/下单/支付短链的进行中标记。
+  const search = useAssistantSearch();
   const [aiQuantity, setAiQuantity] = useState(1);
   const [addedId, setAddedId] = useState<string | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
   const [payingProductId, setPayingProductId] = useState<string | null>(null);
   const [orderReceipt, setOrderReceipt] = useState<OrderReceipt | null>(null);
-  // 详情弹窗相关状态：商品、评论、加载态。
-  const [detailProduct, setDetailProduct] = useState<AgentProduct | null>(null);
-  const [detailReviews, setDetailReviews] = useState<AgentReview[]>([]);
-  const [detailState, setDetailState] = useState<"loading" | "ready" | "error">("loading");
-  // 支付短链列表与增删进行中标记。
-  const [paymentLinks, setPaymentLinks] = useState<PaymentLinkView[]>([]);
-  const [creatingPaymentLinkId, setCreatingPaymentLinkId] = useState<string | null>(null);
-  const [deletingPaymentLinkId, setDeletingPaymentLinkId] = useState<string | null>(null);
-
-  // 登录后加载当前用户的支付短链列表；未登录或用户切换时清空。
-  useEffect(() => {
-    if (!user) {
-      setPaymentLinks([]);
-      return;
-    }
-    let cancelled = false;
-    void listPaymentLinksRequest()
-      .then((result) => {
-        if (cancelled) return;
-        if (result.success) setPaymentLinks(result.data);
-        else setPaymentLinks([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
-
-  // 为某商品生成支付短链（数量取当前 aiQuantity）。
-  async function createPaymentLinkForProduct(product: AgentProduct) {
-    if (!product.stock) {
-      showToast("该商品暂时缺货。", "info");
-      return;
-    }
-    setCreatingPaymentLinkId(product.id);
-    try {
-      const result = await createPaymentLinkRequest(product.id, aiQuantity);
-      if (result.success) {
-        // 新短链插到最前，并去重同 linkId 的旧条目。
-        setPaymentLinks((current) => [result.data, ...current.filter((item) => item.linkId !== result.data.linkId)]);
-        showToast("支付短链已生成。", "success");
-      }
-    } finally {
-      setCreatingPaymentLinkId(null);
-    }
-  }
-
-  // 删除指定支付短链。
-  async function removePaymentLink(link: PaymentLinkView) {
-    setDeletingPaymentLinkId(link.linkId);
-    try {
-      const result = await deletePaymentLinkRequest(link.linkId);
-      if (result.success) {
-        setPaymentLinks((current) => current.filter((item) => item.linkId !== link.linkId));
-        showToast("支付短链已删除。", "success");
-      }
-    } finally {
-      setDeletingPaymentLinkId(null);
-    }
-  }
-
-  // 搜索商品：cursor 为空表示新搜索（重置结果），否则追加下一页。
-  async function searchProducts(searchQuery: string, cursor?: string) {
-    const normalizedQuery = searchQuery.trim();
-    if (!normalizedQuery) return;
-    setState("loading");
-    setSearchReply("");
-    const result = await searchProductsRequest(normalizedQuery, cursor, sessionId ?? undefined);
-    if (!result.success) {
-      setState("error");
-      return;
-    }
-    const data = result.data;
-    setSearchReply(data.reply ?? "");
-    if (data.sessionId) setSessionId(data.sessionId);
-    // 有游标则追加，否则替换为新结果。
-    setProducts((current) =>
-      cursor ? [...current, ...(data.products ?? [])] : (data.products ?? [])
-    );
-    setNextCursor(data.nextCursor ?? null);
-    setSubmittedQuery(normalizedQuery);
-    // 只有新搜索才写入历史，翻页不重复记录。
-    if (!cursor) {
-      setHistory((current) => [
-        ...current,
-        { query: normalizedQuery, summary: data.intentSummary ?? "" },
-      ]);
-    }
-    setState("ready");
-  }
-
-  // 打开商品详情弹窗，并加载其评论。
-  async function openDetail(product: AgentProduct) {
-    setDetailProduct(product);
-    setDetailReviews([]);
-    setDetailState("loading");
-    const result = await getProductDetailRequest(product.id);
-    if (!result.success) {
-      setDetailState("error");
-      return;
-    }
-    setDetailProduct(result.data.product ?? product);
-    setDetailReviews(Array.isArray(result.data.reviews) ? result.data.reviews : []);
-    setDetailState("ready");
-  }
-
-  // 下单后刷新商品库存：同时更新结果列表与详情弹窗里的商品。
-  async function refreshProductAfterOrder(productId: string): Promise<boolean> {
-    const result = await getProductDetailRequest(productId);
-    if (!result.success) return false;
-    if (!result.data.product) return false;
-    setProducts((current) =>
-      current.map((item) => (item.id === productId ? result.data.product : item)),
-    );
-    setDetailProduct((current) => (current?.id === productId ? result.data.product : current));
-    return true;
-  }
+  const paymentLinks = usePaymentLinks(user, aiQuantity);
 
   // 加入购物车（普通购物车，非 AI 直接下单）。
   async function addToCart(product: AgentProduct) {
@@ -221,7 +94,7 @@ export function AssistantDocker({ embedded = false }: { embedded?: boolean }) {
       // 汇总实际分配到的数量（可能受库存上限影响，与 aiQuantity 不一致）。
       const allocatedQuantity = cart.allocations.reduce((sum, item) => sum + item.allocatedQuantity, 0);
       try {
-        const refreshed = await refreshProductAfterOrder(product.id);
+        const refreshed = await search.refreshProductAfterOrder(product.id);
         if (!refreshed) showToast("订单已建立，但商品库存刷新失败，请稍后刷新页面。");
       } catch {
         showToast("订单已建立，但商品库存刷新失败，请稍后刷新页面。");
@@ -245,13 +118,13 @@ export function AssistantDocker({ embedded = false }: { embedded?: boolean }) {
   }
 
   return (
-    <div className={`assistant-column${paymentLinks.length ? " assistant-column--with-links" : ""}`}>
+    <div className={`assistant-column${paymentLinks.paymentLinks.length ? " assistant-column--with-links" : ""}`}>
       {/* 有支付短链时，在 Dock 上方并列展示短链列表 */}
-      {paymentLinks.length ? (
+      {paymentLinks.paymentLinks.length ? (
         <PaymentLinks
-          paymentLinks={paymentLinks}
-          deletingPaymentLinkId={deletingPaymentLinkId}
-          onRemove={removePaymentLink}
+          paymentLinks={paymentLinks.paymentLinks}
+          deletingPaymentLinkId={paymentLinks.deletingPaymentLinkId}
+          onRemove={paymentLinks.removePaymentLink}
         />
       ) : null}
       <aside
@@ -272,10 +145,7 @@ export function AssistantDocker({ embedded = false }: { embedded?: boolean }) {
               event.preventDefault();
               const nextQuery = query.trim();
               if (!nextQuery) return;
-              setSubmittedQuery(nextQuery);
-              setProducts([]);
-              setNextCursor(null);
-              void searchProducts(nextQuery);
+              void search.searchProducts(nextQuery);
             }}
           >
             <label className="sr-only" htmlFor="assistant-query">
@@ -288,15 +158,15 @@ export function AssistantDocker({ embedded = false }: { embedded?: boolean }) {
               placeholder="例如：适合通勤的降噪耳机"
               maxLength={1000}
             />
-            <button type="submit" aria-label="查找商品" disabled={state === "loading"}>
+            <button type="submit" aria-label="查找商品" disabled={search.state === "loading"}>
               <ArrowRight size={18} />
             </button>
           </form>
 
           {/* 搜索历史与结果数量提示 */}
-          {history.length ? (
+          {search.history.length ? (
             <div className="assistant-history" aria-live="polite">
-              {history.map((turn, index) => (
+              {search.history.map((turn, index) => (
                 <div className="assistant-history__turn" key={index}>
                   <p className="assistant-history__query">Q：{turn.query}</p>
                   <p className="assistant-history__summary">
@@ -305,19 +175,19 @@ export function AssistantDocker({ embedded = false }: { embedded?: boolean }) {
                 </div>
               ))}
               <span className="assistant-result-count">
-                {state === "loading" && !products.length
+                {search.state === "loading" && !search.products.length
                   ? "正在查询..."
-                  : products.length
-                    ? `相关商品 ${products.length} 件`
-                    : state === "ready"
-                      ? searchReply ? "助理提示" : "暂无相关商品"
+                  : search.products.length
+                    ? `相关商品 ${search.products.length} 件`
+                    : search.state === "ready"
+                      ? search.searchReply ? "助理提示" : "暂无相关商品"
                       : ""}
               </span>
             </div>
           ) : null}
           <div className="assistant-dock__results">
             {/* 初始引导态 */}
-            {state === "idle" ? (
+            {search.state === "idle" ? (
               <div className="assistant-empty assistant-empty--idle">
                 <p>告诉我预算、场景或偏好，我会从商品里帮你筛选。</p>
                 <div className="assistant-suggestions" aria-label="快捷查询">
@@ -334,25 +204,25 @@ export function AssistantDocker({ embedded = false }: { embedded?: boolean }) {
               </div>
             ) : null}
             {/* 加载 / 错误 / 空结果 / 商品列表 */}
-            {state === "loading" && !products.length ? (
+            {search.state === "loading" && !search.products.length ? (
               <p className="assistant-empty">正在查询商品和库存...</p>
             ) : null}
-            {state === "error" ? (
+            {search.state === "error" ? (
               <div className="assistant-empty">
                 <p>助手暂时无法完成查询。</p>
                 <button
                   className="button button--soft"
                   type="button"
-                  onClick={() => void searchProducts(submittedQuery)}
+                  onClick={() => void search.searchProducts(search.submittedQuery)}
                 >
                   重试
                 </button>
               </div>
             ) : null}
-            {state === "ready" && !products.length ? (
-              <p className="assistant-empty">{searchReply || "没有找到符合描述的商品，请换一种说法。"}</p>
+            {search.state === "ready" && !search.products.length ? (
+              <p className="assistant-empty">{search.searchReply || "没有找到符合描述的商品，请换一种说法。"}</p>
             ) : null}
-            {products.map((product) => (
+            {search.products.map((product) => (
               <div className="assistant-result" key={product.id}>
                 <div className="assistant-result__content">
                   <div className="assistant-result__title-row">
@@ -360,7 +230,7 @@ export function AssistantDocker({ embedded = false }: { embedded?: boolean }) {
                     <button
                       type="button"
                       className="assistant-text-link"
-                      onClick={() => void openDetail(product)}
+                      onClick={() => void search.openDetail(product)}
                     >
                       详情
                     </button>
@@ -412,24 +282,24 @@ export function AssistantDocker({ embedded = false }: { embedded?: boolean }) {
                     <button
                       type="button"
                       className="assistant-text-link"
-                      onClick={() => void createPaymentLinkForProduct(product)}
-                      disabled={!product.stock || creatingPaymentLinkId !== null}
+                      onClick={() => void paymentLinks.createPaymentLink(product)}
+                      disabled={!product.stock || paymentLinks.creatingPaymentLinkId !== null}
                     >
-                      {creatingPaymentLinkId === product.id ? "生成中..." : "生成支付短链"}
+                      {paymentLinks.creatingPaymentLinkId === product.id ? "生成中..." : "生成支付短链"}
                     </button>
                   </div>
                 </div>
               </div>
             ))}
             {/* 有下一页游标时显示「加载更多」 */}
-            {nextCursor ? (
+            {search.nextCursor ? (
               <button
                 className="assistant-more"
                 type="button"
-                disabled={state === "loading"}
-                onClick={() => void searchProducts(submittedQuery, nextCursor)}
+                disabled={search.state === "loading"}
+                onClick={() => void search.searchProducts(search.submittedQuery, search.nextCursor ?? undefined)}
               >
-                {state === "loading" ? "正在加载..." : "加载更多商品"}
+                {search.state === "loading" ? "正在加载..." : "加载更多商品"}
               </button>
             ) : null}
           </div>
@@ -438,12 +308,12 @@ export function AssistantDocker({ embedded = false }: { embedded?: boolean }) {
       </aside>
 
       {/* 商品详情弹窗 */}
-      {detailProduct ? (
+      {search.detailProduct ? (
         <ProductDetailDialog
-          product={detailProduct}
-          reviews={detailReviews}
-          state={detailState}
-          onClose={() => setDetailProduct(null)}
+          product={search.detailProduct}
+          reviews={search.detailReviews}
+          state={search.detailState}
+          onClose={() => search.setDetailProduct(null)}
         />
       ) : null}
 
