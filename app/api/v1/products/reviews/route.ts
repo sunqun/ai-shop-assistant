@@ -1,4 +1,5 @@
 import { withRequestContext } from "@/lib/http/request";
+import { resolveOptionalScope } from "@/lib/auth/oauth-server";
 import { productIdSchema, reviewIdSchema } from "@/lib/http/schemas/catalog";
 import { productReviewsFailure } from "@/lib/http/errors";
 import { NextResponse } from "next/server";
@@ -8,6 +9,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const GET = withRequestContext(async function(request: Request) {
+  const scope = await resolveOptionalScope(request, "reviews:read");
+  if (scope === "unauthorized") return NextResponse.json({ code: "UNAUTHENTICATED", message: "认证失败。" }, { status: 401 });
+  if (scope === "forbidden") return NextResponse.json({ code: "FORBIDDEN", message: "缺少所需权限。" }, { status: 403 });
   const url = new URL(request.url);
   const productId = url.searchParams.get("productId")?.trim() ?? "";
   if (!productIdSchema.safeParse(productId).success) {

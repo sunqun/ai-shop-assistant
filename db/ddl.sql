@@ -25,6 +25,75 @@ CREATE TABLE IF NOT EXISTS user_sessions (
   CONSTRAINT fk_user_sessions_user FOREIGN KEY (userid) REFERENCES users (userid) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS mcp_clients (
+  client_id CHAR(36) NOT NULL PRIMARY KEY,
+  owner_userid CHAR(36) NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  client_secret_hash CHAR(64) NOT NULL,
+  redirect_uri VARCHAR(500) NOT NULL,
+  allowed_scopes JSON NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  revoked_at DATETIME(3) NULL,
+  CONSTRAINT fk_mcp_clients_owner FOREIGN KEY (owner_userid) REFERENCES users (userid)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS oauth_enrollment_codes (
+  code_hash CHAR(64) NOT NULL PRIMARY KEY,
+  userid CHAR(36) NOT NULL,
+  expires_at DATETIME(3) NOT NULL,
+  consumed_at DATETIME(3) NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX idx_enrollment_codes_user (userid, created_at),
+  CONSTRAINT fk_enrollment_codes_user FOREIGN KEY (userid) REFERENCES users (userid)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS oauth_authorizations (
+  authorization_id CHAR(36) NOT NULL PRIMARY KEY,
+  client_id CHAR(36) NOT NULL,
+  userid CHAR(36) NOT NULL,
+  scopes JSON NOT NULL,
+  is_current TINYINT(1) NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  revoked_at DATETIME(3) NULL,
+  superseded_at DATETIME(3) NULL,
+  UNIQUE KEY uq_authorizations_current (client_id, userid, is_current),
+  CONSTRAINT fk_authorizations_client FOREIGN KEY (client_id) REFERENCES mcp_clients (client_id) ON DELETE CASCADE,
+  CONSTRAINT fk_authorizations_user FOREIGN KEY (userid) REFERENCES users (userid) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS oauth_authorization_codes (
+  code_hash CHAR(64) NOT NULL PRIMARY KEY,
+  authorization_id CHAR(36) NOT NULL,
+  scopes JSON NOT NULL,
+  code_challenge VARCHAR(128) NOT NULL,
+  redirect_uri VARCHAR(500) NOT NULL,
+  expires_at DATETIME(3) NOT NULL,
+  consumed_at DATETIME(3) NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX idx_authorization_codes_auth (authorization_id, created_at),
+  CONSTRAINT fk_authorization_codes_auth FOREIGN KEY (authorization_id) REFERENCES oauth_authorizations (authorization_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS oauth_tokens (
+  token_hash CHAR(64) NOT NULL PRIMARY KEY,
+  token_type ENUM('ACCESS', 'REFRESH') NOT NULL,
+  family_id CHAR(36) NOT NULL,
+  authorization_id CHAR(36) NOT NULL,
+  userid CHAR(36) NOT NULL,
+  client_id CHAR(36) NOT NULL,
+  scopes JSON NOT NULL,
+  expires_at DATETIME(3) NOT NULL,
+  consumed_at DATETIME(3) NULL,
+  replaced_by_token_hash CHAR(64) NULL,
+  revoked_at DATETIME(3) NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX idx_oauth_tokens_family (family_id, token_type),
+  INDEX idx_oauth_tokens_user_client (userid, client_id),
+  CONSTRAINT fk_oauth_tokens_auth FOREIGN KEY (authorization_id) REFERENCES oauth_authorizations (authorization_id) ON DELETE CASCADE,
+  CONSTRAINT fk_oauth_tokens_user FOREIGN KEY (userid) REFERENCES users (userid) ON DELETE CASCADE,
+  CONSTRAINT fk_oauth_tokens_client FOREIGN KEY (client_id) REFERENCES mcp_clients (client_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS shopping_tasks (
   task_id CHAR(36) NOT NULL PRIMARY KEY,
   userid CHAR(36) NOT NULL,

@@ -15,11 +15,26 @@ import {
 
 import { registerAuthRecovery, type AuthRetryRequest } from "@/lib/client/auth-recovery";
 
+// 仅允许同源相对路径，防止开放重定向：拒绝反斜杠（会被浏览器规范化为 /），
+// 并用 URL 解析后比较 origin，避免 // 等可改变解析结果的输入。
+function safeReturnTo(value: string | null): string | null {
+  if (!value) return null;
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
+  try {
+    const resolved = new URL(value, window.location.origin);
+    if (resolved.origin !== window.location.origin) return null;
+  } catch {
+    return null;
+  }
+  return value;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [loginOpen, setLoginOpen] = useState(false);
   const pendingAuthRetry = useRef<AuthRetryRequest | null>(null);
+  const returnToRef = useRef<string | null>(null);
 
   useEffect(() => {
     const unregister = registerAuthRecovery((request) => {
@@ -28,6 +43,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoginOpen(true);
     });
     return () => { unregister(); pendingAuthRetry.current?.cancel(); pendingAuthRetry.current = null; };
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("login") === "1") setLoginOpen(true);
+    returnToRef.current = safeReturnTo(params.get("returnTo"));
+  }, []);
+
+  const redirectToReturnTo = useCallback(() => {
+    const returnTo = returnToRef.current;
+    returnToRef.current = null;
+    if (returnTo) window.location.href = returnTo;
   }, []);
 
   const closeLogin = useCallback(() => {
@@ -69,9 +96,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(result.data.user);
       setLoginOpen(false);
       resumePendingAuthRetry();
+      redirectToReturnTo();
       return { success: true, data: result.data.user };
     },
-    [resumePendingAuthRetry]
+    [resumePendingAuthRetry, redirectToReturnTo]
   );
 
   const register = useCallback(
@@ -91,9 +119,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(result.data.user);
       setLoginOpen(false);
       resumePendingAuthRetry();
+      redirectToReturnTo();
       return { success: true, data: result.data.user };
     },
-    [resumePendingAuthRetry]
+    [resumePendingAuthRetry, redirectToReturnTo]
   );
 
   const logout = useCallback(async (): Promise<RequestResult<void>> => {

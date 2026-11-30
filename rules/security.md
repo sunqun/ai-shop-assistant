@@ -13,7 +13,7 @@
 ## 1. 密钥与配置
 
 - 服务端密钥和配置只从服务端 `process.env` 读取，不得进入 `NEXT_PUBLIC_*`、客户端 bundle 或浏览器。
-- 必需密钥（如 `CART_SESSION_SECRET`、`MCP_AUTH_TOKEN`、数据库凭据）缺失时启动或使用时即报错（fail-closed），不用空值或弱默认值继续运行。
+- 必需密钥（如 `CART_SESSION_SECRET`、数据库凭据）缺失时启动或使用时即报错（fail-closed），不用空值或弱默认值继续运行。
 - 不提交 `.env*` 私密文件；示例只用占位值。
 - 数据库连接串与单独字段（`MYSQL_URL` / `DATABASE_URL` 或 `MYSQL_HOST` 等）由唯一入口解析，解析失败明确报错，不回退到不安全默认。
 - 服务端模块用 `server-only` 等方式保护，防止通过错误 import 进入客户端 bundle。
@@ -27,24 +27,28 @@
 
 ## 3. 身份与授权（actor/context）
 
-- actor/context 契约由 application 定义；`lib/auth` 与各入口适配器从可信来源（会话、MCP 凭证）验证并构造该类型，application 不反向依赖 `lib/auth`。
+- actor/context 契约由 application 定义；`lib/auth` 与各入口适配器从可信来源（会话、OAuth 访问令牌）验证并构造该类型，application 不反向依赖 `lib/auth`。
 - 不把客户端声明的用户 ID、角色、来源或优惠资格当作可信依据；下单、报价、库存和授权一律以服务端构造的上下文为准。
 - 每个受保护用例必须校验当前主体是否有权对目标资源执行指定操作；登录成功、持有资源 ID、通过服务端凭证校验，均不得单独替代该校验。未明确允许的操作默认拒绝。
 - 授权失败使用稳定错误码（如 `UNAUTHENTICATED` / `FORBIDDEN`），不泄露内部毛利、推荐分、加权规则、数据库细节或权限判断逻辑。
-- 建单同意（consent）、对话任务绑定等授权事实由服务端持久化状态决定，不能靠前端勾选状态或模型自报绕过。
+- 建单同意（consent）、对话任务绑定等授权事实由服务端持久化状态决定，不能靠前端勾选状态或模型自报绕过。OAuth consent 不替代 AI 自助下单同意；`isAuthorized` 只能由用户在商城界面显式操作，OAuth 客户端不得设置。
 
-## 4. MCP 与服务端间凭证
+## 4. 外部 MCP 客户端访问授权（OAuth）
 
-- 服务端间凭证（`x-mcp-auth-token` 请求头 + `MCP_AUTH_TOKEN` 环境变量）只存在于 MCP 服务端与商城服务端，浏览器侧不持有。
-- 校验用 `timingSafeEqual`；未配置时一律拒绝，避免误放来源资格。
-- 首页助手等浏览器入口无法自报 MCP 来源；来源判断只由服务端凭证或经绑定核实的 `shoppingTaskId` 成立。
-- 区分三个事实：调用服务是谁、代表哪个用户、允许执行什么操作。MCP 凭证只证明来源，不证明对某用户资源的授权；不得因来源资格成立而操作任意用户数据。
+- MCP 客户端按「实例」登记：每个部署实例独立的 `client_id` 与 `client_secret`，通过一次性 enrollment code 受保护登记；只有具备实例登记权限的用户可申请 code，普通用户仅能对已登记实例授权；enrollment 申请具备 CSRF 防护与限流。`allowed_scopes` 由商城决定，客户端不得自行赋值。
+- 授权请求的 `redirect_uri` 必须与登记值精确匹配，仅允许 HTTPS（本地开发单独约束），禁止通配符、片段、用户名密码；授权码绑定该地址，换码时必须与授权码绑定值一致，不得向未登记地址重定向。刷新不要求携带 `redirect_uri`，须校验客户端身份及 refresh_token 归属。
+- 客户端为 confidential client，换码、刷新与实例发起的撤销必须认证客户端（`client_secret_basic`），并校验授权码、refresh_token 或撤销目标属于该客户端；`client_secret` 仅存哈希，明文只在签发时返回一次。授权码采用一次性授权码 + PKCE（S256），`state` 由客户端回调端点校验并一次性绑定、带过期时间。
+- scope 为五项白名单 `catalog:read` / `reviews:read` / `cart:write` / `order:create` / `payment_link:create`，大小写敏感、按集合比较；请求 scope 不得超出客户端 `allowed_scopes`，refresh 不得扩大原授权 scope。
+- access_token 短期有效；refresh_token 采用 family 轮换、绝对过期（不随刷新顺延），旧 refresh 消费与写入新 token 在同一事务原子完成；检测到已消费 refresh 重放时撤销整个 family；刷新响应丢失时重新授权，不盲目重试。
+- OAuth 资源访问仅接受服务端记录类型为 ACCESS 的 Bearer Token，refresh_token 不得作为资源访问凭证。共享接口可支持浏览器会话，但请求携带 Bearer 时只使用 Bearer，校验失败返回 401，不得回退浏览器 Cookie；无 Bearer 时是否接受 Cookie，由接口认证契约明确规定。OAuth 访问须同时通过 scope 与资源所有权校验，浏览器会话访问仍须通过对应业务授权校验；MCP 调用不得依赖商城浏览器会话。
+- 撤销分三类：用户通过商城 session、本人授权归属校验与 CSRF 防护撤销自身对某实例的授权；实例通过客户端认证撤销属于自身的指定 token family 或授权；商城通过管理权限校验禁用实例，使该实例全部用户的授权与凭证失效。撤销后对应范围的授权代次与凭证失效，新认证请求必须拒绝；用户撤销不影响其他用户、其他实例及浏览器会话。撤销范围与主体由服务端决定，不轻信请求自报的 `client_id` 或 `authorization_id`。
+- 区分三个事实：凭证关联哪个客户端、代表哪个用户、允许执行什么操作。有效 access_token 证明该凭证由商城向已登记实例签发，并关联用户授权与权限范围；服务端据此构造可信授权上下文，不将 Bearer Token 视为实际调用进程或主机身份的证明，不替代对目标资源的所有权校验。
 
 ## 5. 资格与来源
 
 - 优惠资格集中在服务端 `promotion-eligibility`，并在下单事务内再次验证；前端和 Agent 展示服务端结果，不自行授予。
 - A 资格：先锁定用户行串行核销，成功订单及其报价作为核销记录，失败事务不消耗资格。
-- C 资格：只在两个服务端可核实来源下成立——已通过 MCP 凭证校验，或绑定到经核实属于当前用户的 `shoppingTaskId`；不接受客户端或模型声明「享受 C」。
+- C 资格：只在两个服务端可核实来源下成立——请求持有有效、未撤销、绑定已登记实例且具备对应操作 scope 的 access_token，或绑定到经核实属于当前用户的 `shoppingTaskId`；不接受客户端或模型声明「享受 C」。报价时按可信来源计算 C 资格，下单事务内再次验证并核销。
 - 对话任务订单来源使用经绑定核实的 `shoppingTaskId`，不能仅凭 AI 来源授予网页/短链。
 
 ## 6. 输入与模型输出
@@ -57,7 +61,7 @@
 
 ## 7. 错误与信息泄漏
 
-- 对外错误使用稳定错误码（`code`）+ 用户可读文案 + `requestId`，不返回堆栈、SQL、密钥、数据库错误原文或内部对象。
+- 普通业务接口的对外错误使用稳定错误码（`code`）+ 用户可读文案 + `requestId`；OAuth 协议端点按对应协议返回状态码、错误字段及响应方式，不套用商城业务错误包装。两类接口均不得返回堆栈、SQL、密钥、数据库错误原文或内部对象。
 - 未预期异常统一兜底，不得把内部对象、模型原始响应或第三方 SDK 错误透传给客户端。
 - 错误码到 HTTP status 的映射集中管理（见 `rules/backend_architecture.md` 的 `lib/http/errors.ts`），入口不维护各自的业务错误映射。
 
@@ -86,7 +90,7 @@
 ## 结构检查
 
 - 服务端密钥和配置不出现在客户端依赖图或 `NEXT_PUBLIC_*`。
-- `sessionId` 使用密码学安全随机数生成，密码验证和 MCP 凭证校验使用常数时间比较；会话记录缺失、过期或已撤销时 fail-closed。
+- `sessionId` 使用密码学安全随机数生成，密码验证和 `client_secret` 校验使用常数时间比较；会话记录缺失、过期或已撤销时 fail-closed。
 - actor/context 只由服务端可信来源构造；受保护用例校验目标资源与操作授权。
-- 错误响应只含 `code`/`message`/`requestId`，不含内部信息；错误码映射集中。
+- 普通业务接口错误响应只含 `code`/`message`/`requestId`；OAuth 协议端点使用对应协议的错误契约。两类接口均不含内部信息，错误映射集中在 HTTP 适配层。
 - 变更请求由服务端保证幂等；鉴权重试仅自动作用于安全读取。

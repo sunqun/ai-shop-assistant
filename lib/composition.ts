@@ -1,4 +1,13 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
+import { authorize, verifyAuthorizeTarget, type AuthorizeInput } from "@/lib/application/oauth/authorize";
+import { issueEnrollmentCode, enrollClient, type EnrollClientInput } from "@/lib/application/oauth/enroll";
+import { exchangeToken, type TokenRequest } from "@/lib/application/oauth/token";
+import { revokeUserAuthorization, revokeInstanceAuthorization, disableClient } from "@/lib/application/oauth/revoke";
+import { oauthRepository } from "@/lib/infrastructure/repositories/oauth-repository";
+import { transactions } from "@/lib/infrastructure/transaction";
+import { tokenHash, verifyClientSecret, verifyCodeChallenge, randomToken } from "@/lib/auth/oauth-crypto";
+import { isOAuthAdmin } from "@/lib/auth/oauth-admin";
 import { loginUser } from "@/lib/application/auth/login";
 import { registerUser } from "@/lib/application/auth/register";
 import { getCurrentUser } from "@/lib/application/auth/get-current-user";
@@ -43,3 +52,28 @@ export const commerceUseCases = createCommerceUseCases({
 export { assistantSearchUseCase } from "@/lib/composition/assistant-search";
 
 export { assistantMessageUseCase } from "@/lib/composition/assistant-message";
+
+const oauthDeps = {
+  oauth: oauthRepository,
+  transactions,
+  now: () => new Date(),
+  crypto: {
+    tokenHash,
+    verifyClientSecret,
+    verifyCodeChallenge,
+    randomToken,
+    randomId: randomUUID,
+  },
+};
+
+export const oauthUseCases = {
+  issueEnrollmentCode: (userid: string) => issueEnrollmentCode({ ...oauthDeps, isAdmin: isOAuthAdmin }, userid),
+  enrollClient: (input: EnrollClientInput) => enrollClient(oauthDeps, input),
+  authorize: (input: AuthorizeInput) => authorize(oauthDeps, input),
+  verifyAuthorizeTarget: (clientId: string, redirectUri: string) => verifyAuthorizeTarget(oauthDeps, clientId, redirectUri),
+  exchangeToken: (input: TokenRequest) => exchangeToken(oauthDeps, input),
+  revokeUserAuthorization: (userid: string, clientId: string) => revokeUserAuthorization(oauthDeps, userid, clientId),
+  revokeInstanceAuthorization: (input: { clientId: string; clientSecret: string; token: string }) =>
+    revokeInstanceAuthorization(oauthDeps, input),
+  disableClient: (userid: string, clientId: string) => disableClient({ ...oauthDeps, isAdmin: isOAuthAdmin }, userid, clientId),
+};

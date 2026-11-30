@@ -1,4 +1,5 @@
 import { withRequestContext } from "@/lib/http/request";
+import { resolveOptionalScope } from "@/lib/auth/oauth-server";
 import { searchFailureStatus } from "@/lib/http/errors";
 import { searchRequestSchema } from "@/lib/http/schemas/catalog";
 import { assistantSearchFailure } from "@/lib/http/errors";
@@ -11,6 +12,9 @@ export const dynamic = "force-dynamic";
 type SearchBody = { query?: unknown; cursor?: unknown; pageSize?: unknown; sessionId?: unknown };
 
 export const POST = withRequestContext(async function(request: Request) {
+  const scope = await resolveOptionalScope(request, "catalog:read");
+  if (scope === "unauthorized") return NextResponse.json({ code: "UNAUTHENTICATED", message: "认证失败。" }, { status: 401 });
+  if (scope === "forbidden") return NextResponse.json({ code: "FORBIDDEN", message: "缺少所需权限。" }, { status: 403 });
   let body: SearchBody;
   try {
     body = (await request.json()) as SearchBody;

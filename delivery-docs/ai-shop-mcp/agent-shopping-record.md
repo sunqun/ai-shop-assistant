@@ -1,5 +1,7 @@
 # 真实 AI Agent 购物记录
 
+> 历史记录说明：本记录为 2026-11-21 使用「注册/登录 + 会话 Cookie」旧流程的实测记录；当前外部访问已改为 OAuth Bearer（见 [agent-api.md](agent-api.md)）。本文件作为历史记录保留，不代表当前接入方式。
+
 - 日期：2026-11-21
 - Agent：Trae（编程 agent），底层模型 DeepSeek
 - 目标接口：`https://ai-shop-assistant-production-c8ca90ba.up.railway.app/api/v1`

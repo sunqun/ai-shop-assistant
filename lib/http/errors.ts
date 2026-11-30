@@ -287,3 +287,37 @@ export function paymentLinkCreationFailure(error:unknown) {
   const code=error instanceof AppError ? error.code : "PAYMENT_LINK_UNAVAILABLE";
   return errorResponse(code==="UNAUTHENTICATED"?401:code==="PAYMENT_LINK_UNAVAILABLE"?503:400,code,code==="PRODUCT_NOT_FOUND"?"商品不存在。":"支付短链服务暂时无法使用，请稍后重试。");
 }
+
+export function oauthError(status: number, error: string, description: string): Response {
+  return NextResponse.json(
+    { error, error_description: description },
+    { status, headers: { "Cache-Control": "no-store" } }
+  );
+}
+
+function oauthErrorStatus(code: string): number {
+  switch (code) {
+    case "invalid_request":
+    case "invalid_grant":
+    case "unauthorized_client":
+    case "unsupported_grant_type":
+    case "invalid_scope":
+      return 400;
+    case "invalid_client":
+      return 401;
+    case "FORBIDDEN":
+      return 403;
+    case "RATE_LIMITED":
+      return 429;
+    default:
+      return 500;
+  }
+}
+
+export function oauthFailure(error: unknown): Response {
+  if (error instanceof AppError) {
+    return oauthError(oauthErrorStatus(error.code), error.code, error.message);
+  }
+  console.error("oauth request failed", error instanceof Error ? error.message : "unknown error");
+  return oauthError(500, "server_error", "服务暂不可用。");
+}
