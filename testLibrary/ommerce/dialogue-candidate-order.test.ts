@@ -1,9 +1,10 @@
 // @vitest-environment node
+import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TaskRecord } from "@/lib/shop-task/shopping-task-store";
-import type { ShoppingTaskData } from "@/lib/shop-task/shopping-task-types";
-import type { ShoppingPreparationControl } from "@/lib/agent/auto-shopping";
-import { TERMINAL_PHASES } from "@/lib/shop-task/shopping-task-types";
+import type { TaskRecord, ShoppingTaskData } from "@/lib/domain/shopping-tasks/types";
+import type { ShoppingPreparationControl } from "@/lib/composition/shopping-preparation";
+import { TERMINAL_PHASES } from "@/lib/domain/shopping-tasks/types";
+import { taskView } from "@/lib/domain/shopping-tasks/state-machine";
 import { dialogue, intent, product } from "../intent/fixtures";
 
 const mocks = vi.hoisted(() => ({
@@ -14,47 +15,38 @@ const mocks = vi.hoisted(() => ({
   records: [] as TaskRecord[],
 }));
 vi.mock("@/lib/intent/model-parser", () => ({ parseModelIntent: mocks.parse }));
-vi.mock("@/lib/agent/auto-shopping", () => ({
+vi.mock("@/lib/composition/shopping-preparation", () => ({
   runShoppingReAct: mocks.prepare,
 }));
 vi.mock("@/lib/reviews/analysis-service", () => ({
   analyzeCurrentProductReviews: vi.fn(),
 }));
-vi.mock("@/lib/repository/payment-link-service", () => ({
-  createPaymentLink: mocks.link,
+vi.mock("@/lib/composition/payment-links", () => ({ paymentLinkUseCases: { create: mocks.link } }));
+vi.mock("@/lib/composition/orders", () => ({ orderSubmissionUseCases: { submitAiOrder: mocks.order } }));
+vi.mock("@/lib/composition/reviews", () => ({ reviewAnalysisUseCase: { analyze: vi.fn() } }));
+vi.mock("@/lib/infrastructure/repositories/user-repository", () => ({
+  userRepository: { isAuthorized: vi.fn().mockResolvedValue(true) },
 }));
-vi.mock("@/lib/repository/order-service", async (original) => ({
-  ...(await original<object>()),
-  submitAiOrder: mocks.order,
-}));
-vi.mock("@/lib/repository/db", () => ({
-  getDbPool: () => ({
-    query: async (sql: string) => [
-      sql.includes("SELECT is_authorized") ? [{ is_authorized: 1 }] : [],
-    ],
-  }),
-}));
-vi.mock("@/lib/shop-task/shopping-task-store", async (original) => {
-  const store =
-    await original<typeof import("@/lib/shop-task/shopping-task-store")>();
+vi.mock("@/lib/composition/shopping-task-persistence", () => {
   const find = (userid: string, taskId: string) => {
     const record = mocks.records.find(
       (item) => item.userid === userid && item.taskId === taskId,
     );
     if (!record)
-      throw new store.ShoppingTaskError(
+      throw new ShoppingTaskError(
         "TASK_NOT_FOUND",
         "购物任务不存在。",
-        404,
       );
     return record;
   };
   return {
-    ...store,
-    getActiveTask: async (userid: string) =>
-      mocks.records.find((item) => item.activeUser === userid) ?? null,
-    getTask: async (userid: string, taskId: string) => find(userid, taskId),
-    createTask: async (input: Parameters<typeof store.createTask>[0]) => {
+    shoppingTaskPersistence: {
+      getActive: async (userid: string) =>
+        mocks.records.find((item) => item.activeUser === userid) ?? null,
+      get: async (userid: string, taskId: string) => find(userid, taskId),
+      toView: taskView,
+      isOperationStale: () => false,
+      create: async (input: { userid: string; query: string; data?: ShoppingTaskData }) => {
       const record: TaskRecord = {
         taskId: `task-${mocks.records.length + 1}`,
         userid: input.userid,
@@ -69,8 +61,8 @@ vi.mock("@/lib/shop-task/shopping-task-store", async (original) => {
       };
       mocks.records.push(record);
       return record;
-    },
-    updateTask: async (
+      },
+      update: async (
       userid: string,
       taskId: string,
       mutate: (record: TaskRecord) => void,
@@ -80,13 +72,14 @@ vi.mock("@/lib/shop-task/shopping-task-store", async (original) => {
       record.revision += 1;
       if (TERMINAL_PHASES.includes(record.phase)) record.activeUser = null;
       return record;
+      },
     },
   };
 });
 
 import { handleAssistantMessage } from "@/lib/agent/dialogue-agent";
-import { actOnShoppingTask } from "@/lib/shop-task/shopping-task-service";
-import { OrderServiceError } from "@/lib/repository/order-service";
+import { actOnShoppingTask } from "@/lib/composition/shopping-task";
+import { OrderServiceError } from "@/lib/domain/commerce/errors";
 
 const candidate = {
   ...product,
@@ -114,7 +107,7 @@ const quote: NonNullable<ShoppingTaskData["quote"]> = {
 const input = { userid: "fixture-user", idempotencyKey: "search-key" };
 
 beforeEach(() => {
-  vi.resetAllMocks();
+  vi.clearAllMocks();
   mocks.records = [];
   mocks.link.mockResolvedValue({ urlToken: "canceled-product-link" });
 });

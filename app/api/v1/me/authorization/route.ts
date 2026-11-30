@@ -1,10 +1,12 @@
+import { withRequestContext } from "@/lib/http/request";
+import { authorizationFailure } from "@/lib/http/errors";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { authorizeUser, findUserById } from "@/lib/auth/user-repository";
+import { authUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+export const POST = withRequestContext(async function(request: Request) {
   const session = await readSession();
   if (!session) return NextResponse.json({ error: "请先登录" }, { status: 401 });
   let body: { consent?: unknown };
@@ -17,18 +19,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "请勾选授权后再保存" }, { status: 400 });
 
   try {
-    const user = await findUserById(session.userid);
+    const user = await authUseCases.authorizeUser(session.userid);
     if (!user) return NextResponse.json({ error: "用户不存在" }, { status: 401 });
-    const updatedUser = user.isAuthorized ? user : await authorizeUser(user.userid);
     return NextResponse.json({
       user: {
-        userid: updatedUser?.userid ?? user.userid,
-        username: updatedUser?.username ?? user.username,
-        isAuthorized: updatedUser?.isAuthorized ?? true,
+        userid: user.userid,
+        username: user.username,
+        isAuthorized: user.isAuthorized,
       },
     });
-  } catch (error) {
-    console.error("authorization update failed", error);
-    return NextResponse.json({ error: "授权服务暂不可用" }, { status: 503 });
-  }
-}
+  } catch (error) { return authorizationFailure(error); }
+});

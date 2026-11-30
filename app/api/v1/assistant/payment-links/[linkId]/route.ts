@@ -1,11 +1,13 @@
+import { withRequestContext } from "@/lib/http/request";
+import { paymentLinkDeletionFailure } from "@/lib/http/errors";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { deletePaymentLink, PaymentLinkError } from "@/lib/repository/payment-link-service";
+import { paymentLinkUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 
-export async function DELETE(
+export const DELETE = withRequestContext(async function(
   _request: Request,
   { params }: { params: Promise<{ linkId: string }> }
 ) {
@@ -17,20 +19,7 @@ export async function DELETE(
     );
   try {
     const { linkId } = await params;
-    await deletePaymentLink(session.userid, linkId);
+    await paymentLinkUseCases.delete(session.userid, linkId);
     return new Response(null, { status: 204 });
-  } catch (error) {
-    const code = error instanceof PaymentLinkError ? error.code : "PAYMENT_LINK_UNAVAILABLE";
-    return NextResponse.json(
-      {
-        code,
-        message:
-          code === "PAYMENT_LINK_NOT_FOUND"
-            ? "支付短链不存在或已删除。"
-            : "支付短链服务暂时无法使用，请稍后重试。",
-        requestId: randomUUID(),
-      },
-      { status: code === "PAYMENT_LINK_NOT_FOUND" ? 404 : 400 }
-    );
-  }
-}
+  } catch (error) { return paymentLinkDeletionFailure(error); }
+});

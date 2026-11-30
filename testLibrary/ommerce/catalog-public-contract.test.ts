@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { internalRankExpr, mapProduct, type ProductRow } from "@/lib/catalog/shared";
+import { internalRankExpr, type ProductRow } from "@/lib/infrastructure/repositories/catalog-sql";
+import { mapProduct } from "@/lib/infrastructure/repositories/product-mapping";
 const mocks = vi.hoisted(() => ({ query: vi.fn() }));
-vi.mock("@/lib/repository/db", () => ({ getDbPool: () => ({ query: mocks.query }) }));
-import { readProductReviewSnapshot } from "@/lib/catalog/reviews";
+vi.mock("@/lib/infrastructure/db/pool", () => ({ getDbPool: () => ({ query: mocks.query }) }));
+import { readProductReviewSnapshot } from "@/lib/infrastructure/repositories/review-repository";
 
 beforeEach(() => { vi.resetAllMocks(); });
 describe("REQ-7: 目录公开契约", () => {

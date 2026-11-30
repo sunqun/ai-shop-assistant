@@ -1,10 +1,16 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ products: vi.fn(), categories: vi.fn() }));
-vi.mock("@/components/home/api", () => ({ getProductsRequest: mocks.products, getCategoriesRequest: mocks.categories }));
-vi.mock("@/components/assistant-docker", () => ({ AssistantDocker: () => null }));
-vi.mock("@/components/home/header", () => ({ Header: () => null }));
-vi.mock("@/components/home/productCard", () => ({ ProductCard: ({ product }: { product: { id: string; name: string } }) => <div data-testid="product">{product.name}</div> }));
+vi.mock("@/features/catalog/client/api", () => ({
+  getProductsRequest: mocks.products,
+  getCategoriesRequest: mocks.categories,
+}));
+vi.mock("@/features/catalog", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/catalog")>()),
+  Header: () => null,
+  ProductCard: ({ product }: { product: { id: string; name: string } }) => <div data-testid="product">{product.name}</div>,
+}));
+vi.mock("@/features/assistant", () => ({ AssistantDocker: () => null }));
 import HomePage from "@/app/page";
 let intersect: IntersectionObserverCallback;
 const products = Array.from({ length: 101 }, (_, index) => ({ id: `item-${index + 1}`, name: `商品${index + 1}` }));

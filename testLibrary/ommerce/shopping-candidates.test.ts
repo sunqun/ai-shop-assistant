@@ -5,14 +5,14 @@ const mocks = vi.hoisted(() => ({
   invoke: vi.fn(),
   batches: [] as Array<Array<Record<string, unknown>>>,
 }));
-vi.mock("@/lib/repository/db", () => ({
+vi.mock("@/lib/infrastructure/db/pool", () => ({
   getDbPool: () => ({ query: mocks.query }),
 }));
 vi.mock("@/lib/llm", () => ({
   createLLMFromEnv: () => ({ invoke: mocks.invoke }),
 }));
-import { searchShoppingProducts } from "@/lib/catalog/products";
-import type { ProductSearchIntent } from "@/lib/catalog/types";
+import { searchShoppingProducts } from "@/lib/composition/catalog";
+import type { ProductSearchIntent } from "@/lib/domain/catalog/types";
 
 function row(patch: Record<string, unknown> = {}) {
   return {

@@ -37,14 +37,14 @@ export type McpToolCall<TName extends McpToolName = McpToolName> = {
 
 export type CatalogSearchToolInput = {
   includeAlternatives?: boolean;
-  intent: import("@/lib/catalog").ProductSearchIntent;
+  intent: import("@/lib/domain/catalog/types").ProductSearchIntent;
   pageSize: number;
   cursor?: string;
 };
 
-export type CatalogSearchToolOutput = import("@/lib/catalog").ProductSearchPage;
+export type CatalogSearchToolOutput = import("@/lib/domain/catalog/types").ProductSearchPage;
 export type ProductReviewsToolInput = { productId: string; pageSize: number; cursor?: string };
-export type ProductReviewsToolOutput = import("@/lib/catalog/reviews").ReviewSnapshotPage;
+export type ProductReviewsToolOutput = import("@/lib/domain/reviews/types").ReviewSnapshotPage;
 
 export type AiCartItemInput = { id: string; quantity: number };
 export type ReconcileCartToolInput = {
@@ -59,35 +59,8 @@ export type SubmitOrderToolInput = {
 };
 export type CreatePaymentLinkToolInput = { productId: string; quantity: number };
 export type CreatePaymentLinkToolOutput =
-  import("@/lib/repository/payment-link-service").PaymentLinkView;
-export type CartToolOutput = import("@/lib/repository/cart-service").ReconcileCartResult;
-export type QuoteToolOutput = {
-  quote: {
-    quoteId: string;
-    cartId: string;
-    cartVersion: number;
-    currency: "TWD";
-    subtotalMinor: number;
-    discountMinor: number;
-    shippingMinor: number;
-    totalDueMinor: number;
-    promotion: string;
-    label: string;
-    ruleVersion: string;
-    expiresAt: string;
-  };
-  appliedRules: string[];
-};
-export type OrderToolOutput = {
-  orderGroupId: string;
-  source: "AI";
-  orders: Array<{ orderId: string }>;
-  audit: { provenance: "assistant"; userId: string };
-};
-
-export type WebOrderToolOutput = {
-  orderGroupId: string;
-  source: "WEB";
-  orders: Array<{ orderId: string }>;
-  audit: { provenance: "web"; userId: string };
-};
+  import("@/lib/application/payment-links/types").PaymentLinkView;
+export type CartToolOutput = import("@/lib/application/cart/types").ReconcileCartResult;
+export type QuoteToolOutput = import("@/lib/application/quotes/types").QuoteResult;
+export type OrderToolOutput = import("@/lib/application/orders/types").OrderResult;
+export type WebOrderToolOutput = import("@/lib/application/orders/types").WebOrderResult;

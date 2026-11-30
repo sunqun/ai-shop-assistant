@@ -1,4 +1,4 @@
-import type { ProductSearchIntent } from "@/lib/catalog/types";
+import type { ProductSearchIntent } from "@/lib/domain/catalog/types";
 import type { IntentEdit } from "./type";
 
 const REVISION_EVIDENCE = /(?:取消|撤销|撤銷|去掉|移除|删除|刪除|不用|不需要|不再|不限|不限制|不设|不設|也可以|都可以|无所谓|無所謂|改为|改為|改成|改到|更正|纠正|糾正|说错|說錯)/u;

@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ShoppingTask } from "@/lib/shop-task/shopping-task-types";
+import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 const mocks = vi.hoisted(() => ({ resolve: vi.fn(), active: vi.fn(), get: vi.fn(), create: vi.fn(), act: vi.fn(), reviews: vi.fn(), update: vi.fn() }));
 vi.mock("@/lib/intent", async (original) => ({ ...(await original<object>()), resolveAssistantIntent: mocks.resolve }));
-vi.mock("@/lib/shop-task/shopping-task-store", () => ({ getActiveTask: mocks.active, getTask: mocks.get, taskView: (record: unknown) => record, updateTask: mocks.update }));
-vi.mock("@/lib/shop-task/shopping-task-service", () => ({ createShoppingTask: mocks.create, actOnShoppingTask: mocks.act }));
-vi.mock("@/lib/reviews/analysis-service", () => ({ analyzeCurrentProductReviews: mocks.reviews }));
+vi.mock("@/lib/composition/shopping-task", () => ({ shoppingTaskUseCases: {
+  getActive: mocks.active, get: mocks.get, toView: (record: unknown) => record,
+  update: mocks.update, create: mocks.create, act: mocks.act,
+} }));
+vi.mock("@/lib/composition/reviews", () => ({ reviewAnalysisUseCase: { analyze: mocks.reviews } }));
+vi.mock("@/lib/composition/catalog", () => ({ catalogUseCases: {} }));
 import { handleAssistantMessage } from "@/lib/agent/dialogue-agent";
 import { dialogue, intent, product, routing } from "./fixtures";
 

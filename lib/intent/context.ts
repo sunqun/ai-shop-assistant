@@ -6,8 +6,8 @@
  *   2. 「再便宜一点」——把价格上限压到当前候选价格以下；
  * 命中即返回 IntentResolution，未命中返回 undefined 交由上层继续解析。
  */
-import type { ProductSearchIntent } from "@/lib/catalog/types";
-import { parseNumericReply } from "@/lib/catalog/measurement";
+import type { ProductSearchIntent } from "@/lib/domain/catalog/types";
+import { parseNumericReply } from "@/lib/domain/catalog/measurement";
 import { normalizeCommandText } from "@/lib/common/text";
 import { matchesContextCommand } from "./commands";
 import type { DialogueContext, IntentResolution, IntentRouting } from "./type";

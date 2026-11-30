@@ -1,11 +1,13 @@
+import { withRequestContext } from "@/lib/http/request";
+import { cartReadFailure } from "@/lib/http/errors";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { getUserCart } from "@/lib/repository/cart-service";
+import { cartUseCases } from "@/lib/composition/cart";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export const GET = withRequestContext(async function() {
   const session = await readSession();
   if (!session)
     return NextResponse.json(
@@ -13,12 +15,6 @@ export async function GET() {
       { status: 401 }
     );
   try {
-    return NextResponse.json(await getUserCart(session.userid, "WEB"));
-  } catch (error) {
-    console.error("cart read failed", error instanceof Error ? error.message : "unknown error");
-    return NextResponse.json(
-      { code: "CART_SERVICE_UNAVAILABLE", message: "购物车服务暂时无法使用，请稍后重试。", requestId: randomUUID() },
-      { status: 503 }
-    );
-  }
-}
+    return NextResponse.json(await cartUseCases.getUserCart(session.userid, "WEB"));
+  } catch (error) { return cartReadFailure(error); }
+});

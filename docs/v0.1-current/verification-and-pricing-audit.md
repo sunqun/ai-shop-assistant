@@ -14,9 +14,9 @@
 | AI 独立购物车报价 | 同一报价服务，AI 来源购物车 | 无服务端对话任务绑定时无 C | 不能挪用任务报价绕过任务确认/取消屏障 |
 | 当前 AI 对话任务 | 同一报价服务、服务端任务 ID、当前用户 | isConversationShoppingTask 按 task_id/userid 查询 | 无差异自动推进；有差异接受当前完整报价后提交 |
 
-实际调用链：网页 Route → quoteCart → calculateBestQuote；对话任务 → 受控 ReAct → MCP quote_cart → quoteCart → calculateBestQuote；任务确认/自动提交 → submitAiOrder → assertQuotePromotions → calculateBestQuote。
+实际调用链：网页 Route → quoteCartInTransaction → calculateBestQuote；对话任务 → 受控 ReAct → MCP quote_cart → quoteCartInTransaction → calculateBestQuote；任务确认/自动提交 → submitAiOrder（下单事务内再验证报价版本与优惠资格）→ calculateBestQuote。
 
-源码证据：`lib/repository/quote-service.ts`、`lib/repository/order-service.ts`、`lib/repository/promotion-eligibility.ts`、`lib/pricing-domain.ts`、`lib/shop-task/shopping-task-service.ts`。商品行金额继续复用 lineSubtotalMinor/toMinor，以整数分计算；商品差异比较的 toMinor 是金额转换，不是第二套优惠公式。
+源码证据：`lib/application/quotes/use-cases.ts`、`lib/application/orders/use-cases.ts`、`lib/domain/promotion/promotion-eligibility.ts`、`lib/domain/pricing/calculate-best-quote.ts`、`lib/application/shopping-tasks/service.ts`。商品行金额继续复用 lineSubtotalMinor/toMinor，以整数分计算；商品差异比较的 toMinor 是金额转换，不是第二套优惠公式。
 
 搜索 `lib/`、`app/` 中 0.05、0.95、满减/运费阈值及计算函数调用，在本轮检索和已追踪链路内未发现新增的满减、C 折扣或运费公式副本。规则版本已更新为 promotions-2026-11-21-v4，旧资格口径下的报价须重新获取。
 

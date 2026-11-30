@@ -1,5 +1,5 @@
-import { parseNumericValue } from "@/lib/catalog/measurement";
-import type { ProductSearchIntent } from "@/lib/catalog/types";
+import { parseNumericValue } from "@/lib/domain/catalog/measurement";
+import type { ProductSearchIntent } from "@/lib/domain/catalog/types";
 
 const QUANTITY_PATTERN = /([-−－]?\d+(?:\.\d+)?|[零〇一二两兩三四五六七八九十百千万萬]+)\s*(?:个|個|件|台|副|盒|包|瓶|套|支|枚|份|袋|双|雙)(?!套|装|裝|月|小时|小時)/gu;
 // 只读取明确的件数，不从金额/规格数字猜购买数量；多组或否定件数交由用户澄清。

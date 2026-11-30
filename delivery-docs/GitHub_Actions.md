@@ -20,7 +20,7 @@
 
 ## 二、价格计算只有一份实现
 
-价格规则集中在 [`lib/pricing-domain.ts`](../lib/pricing-domain.ts) 的 `calculateBestQuote()`，统一计算满减、运费、AI 折扣及最终金额。`toMinor()` 和 `lineSubtotalMinor()` 负责统一金额单位转换与商品行小计，金额以整数“分”处理。
+价格规则集中在 [`lib/domain/pricing/calculate-best-quote.ts`](../lib/domain/pricing/calculate-best-quote.ts) 的 `calculateBestQuote()`，统一计算满减、运费、AI 折扣及最终金额。`toMinor()` 和 `lineSubtotalMinor()`（[`lib/common/money.ts`](../lib/common/money.ts)）负责统一金额单位转换与商品行小计，金额以整数“分”处理。
 
 网页和 Agent 的入口负责认证、参数校验与来源区分，再调用同一报价服务，不各自维护一套优惠公式：
 
@@ -37,10 +37,10 @@ Agent 报价接口 → commerce.quote_cart ─┘                     │
 | 网页报价入口 | [`app/api/v1/carts/quote/route.ts`](../app/api/v1/carts/quote/route.ts) |
 | Agent 报价入口 | [`app/api/v1/assistant/cart/quote/route.ts`](../app/api/v1/assistant/cart/quote/route.ts) |
 | Agent 交易工具转发 | [`lib/mcp/commerce-server.ts`](../lib/mcp/commerce-server.ts) |
-| 共用报价服务 | [`lib/repository/quote-service.ts`](../lib/repository/quote-service.ts) 的 `quoteCart()` |
-| 唯一计价规则实现 | [`lib/pricing-domain.ts`](../lib/pricing-domain.ts) 的 `calculateBestQuote()` |
-| 优惠资格查询 | [`lib/repository/promotion-eligibility.ts`](../lib/repository/promotion-eligibility.ts) |
-| 下单前再次验证 | [`lib/repository/order-service.ts`](../lib/repository/order-service.ts) 的 `assertQuotePromotions()` |
+| 共用报价服务 | [`lib/application/quotes/use-cases.ts`](../lib/application/quotes/use-cases.ts) 的 `quoteCartInTransaction()` |
+| 唯一计价规则实现 | [`lib/domain/pricing/calculate-best-quote.ts`](../lib/domain/pricing/calculate-best-quote.ts) 的 `calculateBestQuote()` |
+| 优惠资格查询 | [`lib/domain/promotion/promotion-eligibility.ts`](../lib/domain/promotion/promotion-eligibility.ts) |
+| 下单前再次验证 | [`lib/application/orders/use-cases.ts`](../lib/application/orders/use-cases.ts) 的 `submitAiOrder()` |
 
 下单时会再次调用同一个 `calculateBestQuote()`，校验报价版本、优惠资格和金额是否仍然一致。这是复用同一实现，不是复制另一套计价逻辑。前端和 Agent 消费服务端报价，不自行决定满减门槛、运费或折扣叠加顺序。
 

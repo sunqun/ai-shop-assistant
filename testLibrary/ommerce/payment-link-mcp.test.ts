@@ -3,11 +3,8 @@ import { callPaymentLinkTool } from "@/lib/mcp/payment-link-server";
 
 const createPaymentLink = vi.hoisted(() => vi.fn());
 
-vi.mock("@/lib/repository/payment-link-service", () => ({
-  createPaymentLink,
-  PaymentLinkError: class PaymentLinkError extends Error {
-    constructor(public code: string) { super(code); }
-  },
+vi.mock("@/lib/composition", () => ({
+  paymentLinkUseCases: { create: createPaymentLink },
 }));
 
 describe("payment link MCP tool", () => {
@@ -33,7 +30,7 @@ describe("payment link MCP tool", () => {
     expect(createPaymentLink).not.toHaveBeenCalled();
   });
 
-  it("delegates link creation to the existing service", async () => {
+  it("delegates link creation to the application use case", async () => {
     createPaymentLink.mockResolvedValue({ linkId: "link-1", urlToken: "token" });
     const userid = "00000000-0000-4000-8000-000000000001";
     const result = await callPaymentLinkTool({

@@ -1,59 +1,25 @@
-import { randomUUID } from "node:crypto";
+import { withRequestContext } from "@/lib/http/request";
 import { NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/auth-server";
-import { listPaymentLinks, PaymentLinkError } from "@/lib/repository/payment-link-service";
-import { callCreatePaymentLinkTool } from "@/lib/mcp/tool-calls";
-
+import { resolveAssistantContext } from "@/lib/auth/oauth-server";
+import { paymentLinkUseCases } from "@/lib/composition/payment-links";
+import { paymentLinkRequestSchema } from "@/lib/http/schemas/commerce";
+import { errorResponse, paymentLinkFailure, paymentLinkCreationFailure } from "@/lib/http/errors";
 export const runtime = "nodejs";
-
-function errorResponse(status: number, code: string, message: string) {
-  return NextResponse.json({ code, message, requestId: randomUUID() }, { status });
-}
-
-function mapError(error: unknown) {
-  const code = error instanceof PaymentLinkError ? error.code : "PAYMENT_LINK_UNAVAILABLE";
-  const status = code === "UNAUTHENTICATED" ? 401 : code === "PAYMENT_LINK_NOT_FOUND" ? 404 : 400;
-  const messages: Record<string, string> = {
-    UNAUTHENTICATED: "请先登录后生成支付短链。",
-    INVALID_PAYMENT_LINK_REQUEST: "支付短链参数无效。",
-    PRODUCT_NOT_FOUND: "商品不存在。",
-    PAYMENT_LINK_NOT_FOUND: "支付短链不存在或已删除。",
-  };
-  return errorResponse(status, code, messages[code] ?? "支付短链服务暂时无法使用，请稍后重试。");
-}
-
-export async function GET() {
-  const session = await readSession();
-  if (!session) return errorResponse(401, "UNAUTHENTICATED", "请先登录后查看支付短链。");
-  try {
-    return NextResponse.json({ links: await listPaymentLinks(session.userid) });
-  } catch (error) {
-    return mapError(error);
-  }
-}
-
-export async function POST(request: Request) {
-  const session = await readSession();
-  if (!session) return errorResponse(401, "UNAUTHENTICATED", "请先登录后生成支付短链。");
-  let body: { productId?: unknown; quantity?: unknown };
-  try {
-    body = (await request.json()) as typeof body;
-  } catch {
-    return errorResponse(400, "INVALID_JSON", "请求格式无效。");
-  }
-  try {
-    if (!body || typeof body.productId !== "string" || !Number.isSafeInteger(body.quantity))
-      throw new PaymentLinkError("INVALID_PAYMENT_LINK_REQUEST");
-    const result = await callCreatePaymentLinkTool(
-      { productId: body.productId, quantity: body.quantity as number },
-      { userid: session.userid }
-    );
-    if (!result.ok) {
-      const status = result.error.code === "UNAUTHENTICATED" ? 401 : result.error.retryable ? 503 : 400;
-      return errorResponse(status, result.error.code, result.error.message);
-    }
-    return NextResponse.json({ link: result.data }, { status: 201 });
-  } catch (error) {
-    return mapError(error);
-  }
-}
+export const GET = withRequestContext(async function() {
+  const session=await readSession();
+  if(!session) return errorResponse(401,"UNAUTHENTICATED","请先登录后查看支付短链。");
+  try { return NextResponse.json({links:await paymentLinkUseCases.list(session.userid)}); }
+  catch(error) { return paymentLinkFailure(error); }
+});
+export const POST = withRequestContext(async function(request:Request) {
+  const ctx=await resolveAssistantContext(request, "payment_link:create");
+  if(!ctx) return errorResponse(401,"UNAUTHENTICATED","请先登录后生成支付短链。");
+  if("forbidden" in ctx) return errorResponse(403,"FORBIDDEN","缺少所需权限。");
+  const body:unknown=await request.json().catch(()=>undefined);
+  if(body===undefined) return errorResponse(400,"INVALID_JSON","请求格式无效。");
+  const parsed=paymentLinkRequestSchema.safeParse(body);
+  if(!parsed.success) return errorResponse(400,"INVALID_PAYMENT_LINK_REQUEST","支付短链参数无效。");
+  try { return NextResponse.json({link:await paymentLinkUseCases.create({...parsed.data,userid:ctx.userid})},{status:201}); }
+  catch(error) { return paymentLinkCreationFailure(error); }
+});

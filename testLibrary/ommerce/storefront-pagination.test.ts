@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProductRow } from "@/lib/catalog/shared";
+import type { ProductRow } from "@/lib/infrastructure/repositories/catalog-sql";
 const mocks = vi.hoisted(() => ({ query: vi.fn() }));
-vi.mock("@/lib/repository/db", () => ({ getDbPool: () => ({ query: mocks.query }) }));
-import { listProductPage } from "@/lib/catalog/products";
+vi.mock("@/lib/infrastructure/db/pool", () => ({ getDbPool: () => ({ query: mocks.query }) }));
+import { listProductPage } from "@/lib/composition/catalog";
 const row = (index: number): ProductRow => ({
   product_id: `fixture-${String(index).padStart(3, "0")}`, name: `商品${index}`, brand: "Fixture",
   category: "配件", category_id: "accessories", tone: "neutral", description: "测试",

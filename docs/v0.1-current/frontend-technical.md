@@ -13,9 +13,9 @@
 
 | 页面 | 目的 | 主要组件/文件 |
 | --- | --- | --- |
-| / | 浏览商品，使用只读AI搜索 | app/page.tsx、components/home、components/assistant-docker |
+| / | 浏览商品，使用只读AI搜索 | app/page.tsx、components/home、features/assistant/components/assistant-dock.tsx |
 | /products/detail?productId=… | 查看单商品与评论、选择数量 | productGallery、productInfo、reviews |
-| /cart | 编辑普通购物车、核对报价和建单 | app/cart/page.tsx、lib/cart-client |
+| /cart | 编辑普通购物车、核对报价和建单 | app/cart/page.tsx、features/cart/client |
 | /assistant | 购物对话、任务控制和评论分析 | useAssistant、AssistantMessages、AssistantComposer、ShoppingWorkflow、AssistantReviewAnalysis |
 | /orders | 本人订单和建单同意入口 | OrderCard、AuthorizationPanel |
 | /handoff?token=… | 查看短链商品并展示交接提交入口 | app/handoff/page.tsx |

@@ -130,6 +130,6 @@
 | 领域 | 主要入口 |
 | --- | --- |
 | 页面 | [首页](../../app/page.tsx)、[购物对话](../../app/assistant/page.tsx)、[购物车](../../app/cart/page.tsx)、[本人订单](../../app/orders/page.tsx)、[交接页](../../app/handoff/page.tsx) |
-| 意图和编排 | [统一路由](../../lib/intent/router.ts)、[对话分发](../../lib/agent/dialogue-agent.ts)、[购物任务](../../lib/shop-task/shopping-task-service.ts) |
-| 数据与计价 | [目录](../../lib/catalog/products.ts)、[购物车](../../lib/repository/cart-service.ts)、[报价](../../lib/repository/quote-service.ts)、[订单](../../lib/repository/order-service.ts)、[计价](../../lib/pricing-domain.ts) |
+| 意图和编排 | [统一路由](../../lib/intent/router.ts)、[对话分发](../../lib/agent/dialogue-agent.ts)、[购物任务](../../lib/application/shopping-tasks/service.ts) |
+| 数据与计价 | [目录](../../lib/infrastructure/repositories/product-repository.ts)、[购物车](../../lib/application/cart/use-cases.ts)、[报价](../../lib/application/quotes/use-cases.ts)、[订单](../../lib/application/orders/use-cases.ts)、[计价](../../lib/domain/pricing/calculate-best-quote.ts) |
 | 工具边界 | [内部工具调用](../../lib/mcp/tool-calls.ts)、[工具注册表](../../lib/agent/tool-registry.ts) |

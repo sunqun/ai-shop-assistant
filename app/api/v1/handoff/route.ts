@@ -1,47 +1,27 @@
+import { withRequestContext } from "@/lib/http/request";
+import { handoffOrderSchema } from "@/lib/http/schemas/commerce";
+import { AppError } from "@/lib/errors";
+import { handoffFailure as failure } from "@/lib/http/errors";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import {
-  getPaymentLink,
-  PaymentLinkError,
-  submitPaymentLinkOrder,
-} from "@/lib/repository/payment-link-service";
+import { paymentLinkUseCases } from "@/lib/composition";
 
 export const runtime = "nodejs";
 
-function failure(error: unknown) {
-  const code = error instanceof PaymentLinkError ? error.code : "PAYMENT_LINK_UNAVAILABLE";
-  const requestId = randomUUID();
-  const statuses: Record<string, number> = {
-    PAYMENT_LINK_NOT_FOUND: 404,
-    OUT_OF_STOCK: 409,
-    INVALID_PAYMENT_LINK_ORDER: 400,
-    PAYMENT_LINK_UNAVAILABLE: 503,
-  };
-  const messages: Record<string, string> = {
-    PAYMENT_LINK_NOT_FOUND: "支付短链不存在或已删除。",
-    OUT_OF_STOCK: "当前商品暂时无库存，请稍后重试。",
-    INVALID_PAYMENT_LINK_ORDER: "请输入支付密码后再下单。",
-  };
-  if (code === "PAYMENT_LINK_UNAVAILABLE")
-    console.error("payment handoff request failed", { requestId, error });
-  return NextResponse.json(
-    { code, message: messages[code] ?? "支付短链服务暂时无法使用，请稍后重试。", requestId },
-    { status: statuses[code] ?? 400 }
-  );
-}
 
-export async function GET(request: Request) {
+
+export const GET = withRequestContext(async function(request: Request) {
   const url = new URL(request.url);
   const token = url.searchParams.get("token")?.trim() ?? "";
   try {
-    const result = await getPaymentLink(token);
+    const result = await paymentLinkUseCases.get(token);
     return NextResponse.json({ link: result.view });
   } catch (error) {
     return failure(error);
   }
-}
+});
 
-export async function POST(request: Request) {
+export const POST = withRequestContext(async function(request: Request) {
   let body: { token?: unknown; paymentPassword?: unknown; idempotencyKey?: unknown };
   try {
     body = (await request.json()) as typeof body;
@@ -52,21 +32,16 @@ export async function POST(request: Request) {
     );
   }
   try {
-    if (
-      !body ||
-      typeof body.token !== "string" ||
-      typeof body.paymentPassword !== "string" ||
-      typeof body.idempotencyKey !== "string"
-    )
-      throw new PaymentLinkError("INVALID_PAYMENT_LINK_ORDER");
+    const parsed = handoffOrderSchema.safeParse(body);
+    if(!parsed.success) return failure(new AppError("INVALID_PAYMENT_LINK_ORDER"));
     return NextResponse.json(
-      await submitPaymentLinkOrder({
-        token: body.token,
-        paymentPassword: body.paymentPassword,
-        idempotencyKey: body.idempotencyKey,
+      await paymentLinkUseCases.submitOrder({
+        token: parsed.data.token,
+        paymentPassword: parsed.data.paymentPassword,
+        idempotencyKey: parsed.data.idempotencyKey,
       })
     );
   } catch (error) {
     return failure(error);
   }
-}
+});

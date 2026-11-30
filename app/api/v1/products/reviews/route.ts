@@ -1,14 +1,20 @@
+import { withRequestContext } from "@/lib/http/request";
+import { resolveOptionalScope } from "@/lib/auth/oauth-server";
+import { productIdSchema, reviewIdSchema } from "@/lib/http/schemas/catalog";
+import { productReviewsFailure } from "@/lib/http/errors";
 import { NextResponse } from "next/server";
-import { getCatalogProduct, listProductReviews } from "@/lib/catalog";
-import { getProductReview } from "@/lib/catalog/reviews";
+import { catalogUseCases } from "@/lib/composition/catalog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+export const GET = withRequestContext(async function(request: Request) {
+  const scope = await resolveOptionalScope(request, "reviews:read");
+  if (scope === "unauthorized") return NextResponse.json({ code: "UNAUTHENTICATED", message: "认证失败。" }, { status: 401 });
+  if (scope === "forbidden") return NextResponse.json({ code: "FORBIDDEN", message: "缺少所需权限。" }, { status: 403 });
   const url = new URL(request.url);
-  const productId = url.searchParams.get("productId")?.trim();
-  if (!productId) {
+  const productId = url.searchParams.get("productId")?.trim() ?? "";
+  if (!productIdSchema.safeParse(productId).success) {
     return NextResponse.json(
       { code: "PRODUCT_ID_REQUIRED", message: "缺少商品 ID。" },
       { status: 400 }
@@ -21,7 +27,7 @@ export async function GET(request: Request) {
   );
   const cursor = url.searchParams.get("cursor") || undefined;
   try {
-    if (!(await getCatalogProduct(productId))) {
+    if (!(await catalogUseCases.get(productId))) {
       return NextResponse.json(
         { code: "PRODUCT_NOT_FOUND", message: "商品不存在。" },
         { status: 404 }
@@ -29,12 +35,12 @@ export async function GET(request: Request) {
     }
     const reviewId = url.searchParams.get("reviewId");
     if (reviewId) {
-      if (!/^\d{1,20}$/u.test(reviewId))
+      if (!reviewIdSchema.safeParse(reviewId).success)
         return NextResponse.json(
           { code: "INVALID_REVIEW_ID", message: "评论编号无效。" },
           { status: 400 }
         );
-      const review = await getProductReview(productId, reviewId);
+      const review = await catalogUseCases.review(productId, reviewId);
       return review
         ? NextResponse.json({ review })
         : NextResponse.json(
@@ -42,16 +48,7 @@ export async function GET(request: Request) {
             { status: 404 }
           );
     }
-    const page = await listProductReviews(productId, pageSize, cursor);
+    const page = await catalogUseCases.reviews(productId, pageSize, cursor);
     return NextResponse.json(page);
-  } catch (error) {
-    console.error(
-      "list product reviews failed",
-      error instanceof Error ? error.message : "unknown error"
-    );
-    return NextResponse.json(
-      { code: "REVIEWS_UNAVAILABLE", message: "评论暂时无法加载，请稍后重试。" },
-      { status: 503 }
-    );
-  }
-}
+  } catch (error) { return productReviewsFailure(error); }
+});

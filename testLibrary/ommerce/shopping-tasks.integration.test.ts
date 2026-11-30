@@ -2,26 +2,23 @@
 import { randomUUID } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { getDbPool } from "@/lib/repository/db";
-import { createShoppingTask, actOnShoppingTask } from "@/lib/shop-task/shopping-task-service";
+import { getDbPool } from "@/lib/infrastructure/db/pool";
+import { createShoppingTask, actOnShoppingTask } from "@/lib/composition/shopping-task";
 import {
   assertNotTaskQuote,
   getTask,
   updateTask,
   getActiveTask,
   taskView,
-} from "@/lib/shop-task/shopping-task-store";
-import type { ShoppingPreparationControl } from "@/lib/agent/auto-shopping";
-import type { CatalogProduct } from "@/lib/catalog";
+} from "@/lib/composition/shopping-task-persistence";
+import type { ShoppingPreparationControl } from "@/lib/composition/shopping-preparation";
+import type { CatalogProduct } from "@/lib/domain/catalog/types";
 import type { QuoteToolOutput } from "@/lib/mcp/types";
 
 const mocks = vi.hoisted(() => ({ prepare: vi.fn(), order: vi.fn(), link: vi.fn() }));
-vi.mock("@/lib/agent/auto-shopping", () => ({ runShoppingReAct: mocks.prepare }));
-vi.mock("@/lib/repository/order-service", async (original) => ({
-  ...(await original<object>()),
-  submitAiOrder: mocks.order,
-}));
-vi.mock("@/lib/repository/payment-link-service", () => ({ createPaymentLink: mocks.link }));
+vi.mock("@/lib/composition/shopping-preparation", () => ({ runShoppingReAct: mocks.prepare }));
+vi.mock("@/lib/composition/orders", () => ({ orderSubmissionUseCases: { submitAiOrder: mocks.order } }));
+vi.mock("@/lib/composition/payment-links", () => ({ paymentLinkUseCases: { create: mocks.link } }));
 
 const userid = randomUUID();
 const product = {

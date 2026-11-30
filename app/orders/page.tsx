@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PlaceholderCard } from "@/components/page-shell";
-import { useAuth } from "@/components/auth";
-import type { UserOrderView } from "./type";
-import { getOrdersRequest } from "./api";
-import { AuthorizationPanel } from "./authorizationPanel";
-import { OrderCard } from "./orderCard";
+import { PlaceholderCard } from "@/components/layout/page-shell";
+import { useAuth } from "@/features/auth";
+import type { UserOrderView } from "@/features/orders";
+import { getOrdersRequest } from "@/features/orders";
+import { AuthorizationPanel } from "@/features/orders";
+import { OrderCard } from "@/features/orders";
 
 export default function OrdersPage() {
   const router = useRouter();

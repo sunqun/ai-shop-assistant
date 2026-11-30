@@ -1,4 +1,4 @@
-import type { NumericSpecConstraint, ProductSearchIntent } from "@/lib/catalog/types";
+import type { NumericSpecConstraint, ProductSearchIntent } from "@/lib/domain/catalog/types";
 import { normalizeIdentifier, normalizeWhitespace } from "@/lib/common/text";
 import {
   isKnownMeasurementUnit,
@@ -6,7 +6,7 @@ import {
   parseNumericReply,
   readNumericExpressions,
   type NumericExpression,
-} from "@/lib/catalog/measurement";
+} from "@/lib/domain/catalog/measurement";
 import type { NumericDialogueSlot } from "./type";
 
 export type ConstraintEvidenceContext = {

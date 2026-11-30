@@ -1,7 +1,6 @@
 /** 精确命令和商品名称或别名的唯一匹配规则：不做任意自然语言提词。 */
-import type { RowDataPacket } from "mysql2/promise";
-import { getDbPool } from "@/lib/repository/db";
 import { normalizeCommandText } from "@/lib/common/text";
+import type { IntentCatalogLookup } from "@/lib/ports/intent-catalog";
 import { CATALOG_SEARCH_PREFIXES, matchExactCommand } from "./commands";
 import type { IntentRouting, SearchResolution } from "./type";
 
@@ -22,7 +21,8 @@ export function routeExactCommand(query: string): IntentRouting | undefined {
 }
 
 export async function routeExactCatalogSubject(
-  query: string
+  query: string,
+  lookup?: IntentCatalogLookup
 ): Promise<SearchResolution | undefined> {
   const text = normalizeCommandText(query);
   const prefix = CATALOG_SEARCH_PREFIXES.find((item) => text.startsWith(item));
@@ -34,18 +34,12 @@ export async function routeExactCatalogSubject(
     ["它", "那个", "那個", "这个", "這個", "这款", "這款", "刚才那个", "剛才那個"].includes(subject)
   )
     return undefined;
+  if (!lookup) return undefined;
   try {
-    const [rows] = await getDbPool().query<RowDataPacket[]>(
-      `SELECT canonical_term FROM product_search_aliases WHERE is_active = TRUE AND (alias = ? OR canonical_term = ?)
-       UNION SELECT name AS canonical_term FROM products WHERE name = ? LIMIT 2`,
-      [subject, subject, subject]
-    );
-    const terms = [
-      ...new Set(rows.map((row) => String(row.canonical_term ?? "").trim()).filter(Boolean)),
-    ];
-    if (terms.length !== 1) return undefined;
+    const term = await lookup.findExactSubject(subject);
+    if (!term) return undefined;
     return {
-      intent: { keywords: [terms[0]], inStockOnly: false },
+      intent: { keywords: [term], inStockOnly: false },
       routing: {
         layer: "rule",
         engine: "rules",

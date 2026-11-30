@@ -1,4 +1,4 @@
-import type { CatalogProduct, ProductSearchIntent } from "@/lib/catalog/types";
+import type { CatalogProduct, ProductSearchIntent } from "@/lib/domain/catalog/types";
 import type { DialogueContext, DialogueSnapshot, IntentRouting, NumericDialogueSlot } from "@/lib/intent/type";
 
 export const product: CatalogProduct = {

@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { OrderCard } from "@/app/orders/orderCard";
-import type { UserOrderView } from "@/lib/repository/order-service";
+import { OrderCard } from "@/features/orders";
+import type { UserOrderView } from "@/lib/application/orders/types";
 
 afterEach(cleanup);
 

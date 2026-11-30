@@ -1,7 +1,7 @@
-import type { ProductSearchIntent } from "@/lib/catalog";
+import type { ProductSearchIntent } from "@/lib/domain/catalog/types";
 import { normalizeSearchConstraints } from "./search-constraints";
 import { applyIntentEdits, removeRevokedEchoes } from "./intent-edits";
-import { normalizeMeasurement } from "@/lib/catalog/measurement";
+import { normalizeMeasurement } from "@/lib/domain/catalog/measurement";
 import { normalizeIdentifier } from "@/lib/common/text";
 import type { IntentEdit } from "./type";
 
