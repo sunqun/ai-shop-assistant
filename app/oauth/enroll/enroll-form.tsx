@@ -9,7 +9,7 @@ import {
 export function EnrollForm() {
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
-  const [redirectUri, setRedirectUri] = useState("http://localhost:8079/oauth/callback");
+  const [redirectUri, setRedirectUri] = useState("");
   const [credentials, setCredentials] = useState<{ clientId: string; clientSecret: string } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

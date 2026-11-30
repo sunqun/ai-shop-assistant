@@ -64,6 +64,7 @@ export const POST = withRequestContext(async function (request: Request) {
     url.searchParams.set("state", state);
     return NextResponse.redirect(url.toString(), 303);
   } catch (error) {
+    console.error("oauth authorize failed", error);
     return fail(error instanceof AppError ? error.code : "server_error");
   }
 });

@@ -63,6 +63,7 @@ export default async function AuthorizePage({
       });
       url.searchParams.set("code", code);
     } catch (error) {
+      console.error("oauth authorize failed", error);
       url.searchParams.set("error", error instanceof AppError ? error.code : "server_error");
     }
     redirect(url.toString());
