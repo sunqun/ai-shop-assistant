@@ -1,5 +1,5 @@
 import type { CatalogProduct, ProductSearchIntent, ProductSearchPage } from "@/lib/domain/catalog/types";
-import type { ClarificationContext } from "@/lib/domain/assistant/clarification";
+import type { ClarificationContext } from "@/lib/domain/assistant/types";
 import type { DialogueContext, IntentHistoryTurn, IntentResolution, SearchResolution, IntentRouting } from "@/lib/intent/type";
 
 export type AssistantSearchInput = {

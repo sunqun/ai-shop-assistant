@@ -1,7 +1,12 @@
-import type { CatalogProduct, ProductSearchIntent } from "@/lib/domain/catalog/types";
-import type { ClarificationContext } from "./clarification";
+import type { CatalogProduct, NumericDialogueSlot, ProductSearchIntent } from "@/lib/domain/catalog/types";
 
-export type { ClarificationContext, NumericDialogueSlot } from "./clarification";
+export type { NumericDialogueSlot } from "@/lib/domain/catalog/types";
+
+export type ClarificationContext = {
+  unresolvedRequired: string[];
+  unresolvedPreferences: string[];
+  pendingSlot?: NumericDialogueSlot;
+};
 
 export type DialogueAction =
   | "new_search"
