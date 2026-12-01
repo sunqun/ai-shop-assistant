@@ -1,4 +1,5 @@
 import "server-only";
+export { flashSaleUseCases } from "@/lib/composition/flash-sale";
 import { randomUUID } from "node:crypto";
 import { authorize, verifyAuthorizeTarget, type AuthorizeInput } from "@/lib/application/oauth/authorize";
 import { issueEnrollmentCode, enrollClient, type EnrollClientInput } from "@/lib/application/oauth/enroll";

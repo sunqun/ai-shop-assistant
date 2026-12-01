@@ -60,6 +60,7 @@ const intentArgsSchema = z
   .object({
     action: z
       .enum([
+        "reserve_flash_sale",
         "new_search",
         "refine_search",
         "confirm_order",

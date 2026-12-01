@@ -34,12 +34,12 @@ export async function parseModelIntent(
     );
     const output = result.toolResult as IntentToolOutput;
     // 非搜索动作不执行规格/件数校验，也不携带搜索条件或历史编辑。
-    if (!["new_search", "refine_search"].includes(output.decision.action))
+    if (!["new_search", "refine_search", "reserve_flash_sale"].includes(output.decision.action))
       return { intent: emptyIntent(), decision: output.decision };
     return {
       intent: validatePurchaseQuantity(validateConstraintEvidence(output.intent, query, {
         inheritedConstraints:
-          output.decision.action === "new_search"
+          output.decision.action !== "refine_search"
             ? []
             : context?.dialogue?.intent.numericConstraints,
         pendingSlot: context?.dialogue?.pendingSlot,

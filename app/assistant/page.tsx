@@ -50,6 +50,7 @@ export default function AssistantTestPage() {
             send={send}
             canSend={assistant.canSend}
             task={task}
+            flashSale={assistant.flashSale}
           />
           {messages.length === 1 && !busy ? (
             <div className="agent-test__suggestions">

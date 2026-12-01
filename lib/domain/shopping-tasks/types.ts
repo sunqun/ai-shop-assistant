@@ -28,6 +28,7 @@ export type TaskOrderSnapshot = {
 };
 
 export type ShoppingPhase =
+  | "flash_sale"
   | "queued" | "searching" | "selecting" | "reconciling" | "quoting"
   | "awaiting_confirmation" | "ready_to_order" | "committing"
   | "cancel_pending" | "link_creating" | "ordered" | "canceled"
@@ -91,6 +92,7 @@ export const CANCELLABLE_PHASES: readonly ShoppingPhase[] = [
 ];
 
 export const TERMINAL_PHASES: readonly ShoppingPhase[] = [
+  "flash_sale",
   "ordered", "canceled", "canceled_no_product", "canceled_link_failed",
   "failed", "needs_clarification",
 ];

@@ -93,7 +93,7 @@ export async function resolveAssistantIntent(
     reviewMode: decision.action === "analyze_reviews" ? decision.reviewMode : undefined,
   };
   const resolution: IntentResolution = {
-    intent: decision.action === "new_search" || decision.action === "refine_search"
+    intent: ["new_search", "refine_search", "reserve_flash_sale"].includes(decision.action)
       ? parsed?.intent ?? emptyIntent()
       : emptyIntent(),
     reply: decision.reply || (decision.action === "chat"

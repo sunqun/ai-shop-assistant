@@ -3,6 +3,7 @@ import type { ReviewAnalysisReport } from "@/lib/domain/reviews/types";
 import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 
 export type AssistantMessageResult = {
+  reservation?: import("@/lib/domain/flash-sale/types").FlashSaleReservation;
   task?: ShoppingTask | null;
   reply?: string;
   routing: IntentRouting;

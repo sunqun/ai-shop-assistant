@@ -17,6 +17,7 @@ import {
 } from "../client/task-api";
 import type { ChatMessage } from "../task-types";
 import { applyTaskMessage } from "../message-transition";
+import { useFlashSale } from "./use-flash-sale";
 
 // 会话初始消息：始终显示一条助手欢迎语。
 const INITIAL: ChatMessage[] = [
@@ -29,6 +30,7 @@ const INITIAL: ChatMessage[] = [
 export function useAssistant() {
   const { user, loading } = useAuth();
   const userid = user?.userid;
+  const flashSale = useFlashSale(userid);
   // ownerRef：保存当前登录用户，供异步回调判断「用户是否已切换」，避免结果串到别人界面。
   const ownerRef = useRef(userid);
   ownerRef.current = userid;
@@ -241,6 +243,7 @@ export function useAssistant() {
         setPaused(true);
       setConnectionLost(false);
       if (result.data.task) acceptTask(result.data.task);
+      if (result.data.reservation) flashSale.accept(result.data.reservation);
       if (result.data.reply || result.data.reviewAnalysis)
         setMessages((items) => [
           ...items,
@@ -329,6 +332,7 @@ export function useAssistant() {
   }
 
   return {
+    flashSale,
     messages,
     query,
     setQuery,

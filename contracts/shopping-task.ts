@@ -27,6 +27,7 @@ export type TaskOrderSnapshot = {
 };
 
 export type ShoppingPhase =
+  | "flash_sale"
   | "queued" | "searching" | "selecting" | "reconciling" | "quoting"
   | "awaiting_confirmation" | "ready_to_order" | "committing"
   | "cancel_pending" | "link_creating" | "ordered" | "canceled"

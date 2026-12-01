@@ -4,6 +4,7 @@ import {
   promotionCEligible,
 } from "@/lib/domain/promotion/promotion-eligibility";
 import { OrderServiceError, QuoteServiceError } from "./errors";
+import type { FlashSaleSettlement } from "@/lib/domain/flash-sale/types";
 import type {
   CartRecord,
   CartItem,
@@ -83,7 +84,8 @@ export function priceItems(
   products: ReadonlyMap<string, CommerceProduct>,
   source: CartSource,
   facts: PromotionFacts,
-  ordering: boolean
+  ordering: boolean,
+  settlement?: FlashSaleSettlement
 ) {
   let subtotalMinor = 0;
   for (const item of items) {
@@ -94,15 +96,16 @@ export function priceItems(
         : new QuoteServiceError("PRICING_CATALOG_UNAVAILABLE");
     subtotalMinor += lineSubtotalMinor(product.price, item.allocatedQuantity);
   }
-  return {
+  const price = calculateBestQuote({
     subtotalMinor,
-    ...calculateBestQuote({
-      subtotalMinor,
-      source,
-      aiSubtotalMinor: source === "AI" ? subtotalMinor : 0,
-      promotionAAvailable: promotionAAvailable(facts),
-      aiOrderEligible: promotionCEligible(facts),
-    }),
+    source,
+    aiSubtotalMinor: source === "AI" ? subtotalMinor : 0,
+    promotionAAvailable: promotionAAvailable(facts),
+    aiOrderEligible: promotionCEligible(facts),
+  });
+  return {
+    subtotalMinor, ...price,
+    ruleVersion: settlement ? `${price.ruleVersion}:sale-submit-v1` : price.ruleVersion,
   };
 }
 

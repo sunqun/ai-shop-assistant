@@ -6,6 +6,7 @@ import type { DialogueSnapshot } from "@/lib/intent/type";
 import type { ShoppingTask } from "@/lib/domain/shopping-tasks/types";
 export type { AssistantMessageInput };
 export type AssistantMessageDependencies = {
+  flashSale?: { create(input: { userid: string; query: string; idempotencyKey: string }): Promise<import("@/lib/domain/flash-sale/types").FlashSaleReservation> };
   tasks: Omit<ShoppingTaskPersistence, "create"> & {
     create(input: { userid: string; query: string; idempotencyKey: string; dialogue?: DialogueSnapshot }): Promise<ShoppingTask>;
     act(userid: string, taskId: string, action: import("@/lib/domain/shopping-tasks/action-transition").ShoppingTaskAction, confirmation?: { cartVersion: number; quoteId: string }): Promise<ShoppingTask>;

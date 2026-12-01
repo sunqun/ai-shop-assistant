@@ -9,6 +9,7 @@ import type { AssistantMessageDependencies } from "@/lib/ports/assistant-message
 import type { AssistantMessageInput, AssistantMessageResult } from "@/lib/application/assistant/dialogue-types";
 import { createDialogueActions } from "@/lib/application/assistant/dialogue-actions";
 import { loadDialogueRuntime } from "@/lib/application/assistant/dialogue-context";
+import { canReserveFlashSale } from "@/lib/domain/flash-sale/rules";
 
 export type { AssistantMessageInput, AssistantMessageResult } from "@/lib/application/assistant/dialogue-types";
 
@@ -41,6 +42,19 @@ return { async handle(input: AssistantMessageInput): Promise<AssistantMessageRes
   );
   const { routing } = resolution;
   const action = routing.action;
+
+  if (action === "reserve_flash_sale") {
+    const unsupported = routing.confidence < 0.8 || !dependencies.flashSale ||
+      !canReserveFlashSale(input.query, resolution.intent);
+    if (unsupported) return actions.message(
+      "福袋限购一组，调试阶段预约后60秒自动尝试独立下单；你的附加条件尚未确认，本次未创建预约。可明确输入“预约福袋”按此规则预约。", routing);
+    return {
+      task,
+      reservation: await dependencies.flashSale!.create(input),
+      reply: "福袋预约信息已同步，请查看预约卡片。你可以继续选购其他商品。",
+      routing,
+    };
+  }
 
   if (action === "analyze_reviews" && routing.confidence >= 0.8) return actions.reviews(routing);
   if (action === "query_status" && routing.confidence >= 0.8) return actions.status(routing);

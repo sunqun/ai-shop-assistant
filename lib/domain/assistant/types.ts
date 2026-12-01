@@ -4,6 +4,7 @@ import type { ClarificationContext } from "./clarification";
 export type { ClarificationContext, NumericDialogueSlot } from "./clarification";
 
 export type DialogueAction =
+  | "reserve_flash_sale"
   | "new_search"
   | "refine_search"
   | "fill_slot"

@@ -15,11 +15,12 @@ import { AssistantProductCard } from "./assistant-product-card";
 import { formatMoney } from "../format";
 import { AssistantReviewAnalysis } from "./assistant-review-analysis";
 import { differenceActual, differenceHint } from "../difference-hint";
+import { FlashSaleReservations } from "./flash-sale-reservations";
 
 type AssistantMessagesProps = Pick<
   AssistantController,
   "messages" | "busy" | "error" | "copyShortLink" | "send" | "canSend" | "task"
->;
+> & { flashSale?: AssistantController["flashSale"] };
 
 export function AssistantMessages({
   messages,
@@ -29,6 +30,7 @@ export function AssistantMessages({
   send,
   canSend,
   task,
+  flashSale,
 }: AssistantMessagesProps) {
   return (
     <div className="agent-test__messages" aria-live="polite">
@@ -153,6 +155,7 @@ export function AssistantMessages({
           </div>
         </article>
       ))}
+      {flashSale ? <FlashSaleReservations controller={flashSale} /> : null}
       {busy ? (
         <div className="agent-test__working">
           <LoaderCircle size={16} />

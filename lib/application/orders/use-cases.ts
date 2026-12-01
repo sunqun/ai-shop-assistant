@@ -15,14 +15,20 @@ import {
 } from "@/lib/domain/commerce/quote-rules";
 import { toMinor } from "@/lib/domain/pricing/calculate-best-quote";
 import { cartIdFor, promotionFacts } from "@/lib/application/commerce/transaction-helpers";
+import type { FlashSaleSettlement } from "@/lib/domain/flash-sale/types";
+import { assertFlashSaleItems, assertFlashSaleStock } from "@/lib/domain/flash-sale/rules";
+import { AppError } from "@/lib/errors";
 
 export async function submitOrderInTransaction<S extends CartSource>(
   deps: CommerceDependencies,
   tx: TransactionContext,
   input: SubmitAiOrderInput,
-  source: S
+  source: S,
+  settlement?: FlashSaleSettlement
 ): Promise<OrderSnapshot<S>> {
-  const cartId = cartIdFor(deps, input.userid, source, "order");
+  if (settlement && (settlement.userid !== input.userid || source !== "AI"))
+    throw new AppError("FORBIDDEN", "预约结算绑定无效。");
+  const cartId = settlement?.cartId ?? cartIdFor(deps, input.userid, source, "order");
   const user = await deps.facts.lockUser(tx, input.userid);
   if (!user) throw new OrderServiceError("UNAUTHENTICATED");
   const existing = await deps.orders.find(tx, input.userid, input.idempotencyKey);
@@ -40,7 +46,11 @@ export async function submitOrderInTransaction<S extends CartSource>(
   assertOrderCart(user.authorized, cart, source, input.cartVersion, deps.runtime.now());
   const quote = await deps.quotes.lock(tx, input.quoteId, cartId);
   assertOrderQuote(quote, input.cartVersion, input.idempotencyKey, deps.runtime.now());
+  if (settlement && (quote.shoppingTaskId !== settlement.shoppingTaskId ||
+      deps.runtime.now() < Date.parse(settlement.executeAt)))
+    throw new AppError("FLASH_SALE_NOT_DUE", "预约尚未到执行时间或绑定无效。");
   const items = selectItems(await deps.carts.items(tx, cartId), quote.selectedSkuIds, true);
+  assertFlashSaleItems(items, settlement);
   const stocks = await deps.inventory.lockSkus(
     tx,
     items.map((item) => item.skuId)
@@ -64,20 +74,23 @@ export async function submitOrderInTransaction<S extends CartSource>(
   const now = deps.runtime.now();
   assertOrderCart(user.authorized, cart, source, input.cartVersion, now);
   assertOrderQuote(quote, input.cartVersion, input.idempotencyKey, now);
-  assertReservations(cartId, items, reservations, now, true);
-  assertConsumable(items, stocks);
-  assertCurrentPrice(quote, priceItems(items, products, source, facts, true));
+  if (settlement) assertFlashSaleStock(items, stocks);
+  else {
+    assertReservations(cartId, items, reservations, now, true);
+    assertConsumable(items, stocks);
+  }
+  assertCurrentPrice(quote, priceItems(items, products, source, facts, true, settlement));
   for (const item of items) {
     if (
       !(await deps.inventory.adjust(
         tx,
         item.skuId,
         -item.allocatedQuantity,
-        -item.allocatedQuantity
+        settlement ? 0 : -item.allocatedQuantity
       ))
     )
       throw new OrderServiceError("OUT_OF_STOCK");
-    if (!(await deps.inventory.setStatus(tx, cartId, item.skuId, "CONSUMED")))
+    if (!settlement && !(await deps.inventory.setStatus(tx, cartId, item.skuId, "CONSUMED")))
       throw new Error("INVENTORY_RESERVATION_INVARIANT_FAILED");
     await deps.inventory.event(tx, {
       eventId: deps.runtime.id(),

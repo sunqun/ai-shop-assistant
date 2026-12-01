@@ -6,6 +6,7 @@ import { CartServiceError } from "@/lib/domain/commerce/errors";
 import { assertCartOwner, cartExpiry } from "@/lib/domain/commerce/cart-rules";
 import { reservationReleaseStatus } from "@/lib/domain/inventory/reservations";
 import { cartIdFor } from "@/lib/application/commerce/transaction-helpers";
+import { FLASH_SALE_PRODUCT_ID, assertFlashSaleItems, FlashSaleError } from "@/lib/domain/flash-sale/rules";
 
 export async function reconcileCartInTransaction(
   deps: CommerceDependencies,
@@ -27,6 +28,8 @@ export async function reconcileCartInTransaction(
     throw error;
   }
   const payloadHash = deps.runtime.hash(JSON.stringify({ source: input.source, lines }));
+  if (lines.some((line) => line.skuId === FLASH_SALE_PRODUCT_ID))
+    throw new FlashSaleError("FLASH_SALE_RESERVATION_REQUIRED", "福袋调试期间仅支持在 AI 助手中预约抢购。");
   // Serialize WEB/AI mutations for the user before locking cart, sorted SKUs and reservations.
   if (!(await deps.facts.lockUser(tx, input.userid))) throw new CartServiceError("UNAUTHENTICATED");
   await deps.carts.ensure(tx, cartId, input.userid, input.source);
@@ -74,6 +77,8 @@ export async function reconcileCartInTransaction(
   const expiresAt = cartExpiry(now);
   const cartVersion = cart.cartVersion + 1;
   await deps.carts.replaceItems(tx, cartId, allocations);
+  // Resolve actual SKU-to-product bindings as well, so an alternate SKU cannot bypass the activity rule.
+  assertFlashSaleItems(await deps.carts.items(tx, cartId));
   for (const item of allocations) {
     if (item.allocatedQuantity === 0) continue;
     if (!(await deps.inventory.adjust(tx, item.skuId, 0, item.allocatedQuantity)))

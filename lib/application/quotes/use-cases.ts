@@ -10,19 +10,27 @@ import {
   quoteExpiry,
 } from "@/lib/domain/commerce/quote-rules";
 import { cartIdFor, promotionFacts } from "@/lib/application/commerce/transaction-helpers";
+import type { FlashSaleSettlement } from "@/lib/domain/flash-sale/types";
+import { assertFlashSaleItems } from "@/lib/domain/flash-sale/rules";
+import { AppError } from "@/lib/errors";
 
 export async function quoteCartInTransaction(
   deps: CommerceDependencies,
   tx: TransactionContext,
-  input: QuoteInput
+  input: QuoteInput,
+  settlement?: FlashSaleSettlement
 ): Promise<QuoteResult> {
-  const cartId = cartIdFor(deps, input.userid, input.expectedSource ?? "WEB", "quote");
+  if (settlement && (settlement.userid !== input.userid || input.expectedSource !== "AI" ||
+      input.shoppingTaskId !== settlement.shoppingTaskId))
+    throw new AppError("FORBIDDEN", "预约结算绑定无效。");
+  const cartId = settlement?.cartId ?? cartIdFor(deps, input.userid, input.expectedSource ?? "WEB", "quote");
   if (!(await deps.facts.lockUser(tx, input.userid)))
     throw new QuoteServiceError("UNAUTHENTICATED");
   const cart = await deps.carts.lock(tx, cartId);
   if (cart && cart.userid !== input.userid) throw new QuoteServiceError("CART_NOT_FOUND");
   assertQuoteCart(cart, input.cartVersion, input.expectedSource, deps.runtime.now());
   const items = selectItems(await deps.carts.items(tx, cartId), input.selectedSkuIds, false);
+  assertFlashSaleItems(items, settlement);
   await deps.inventory.lockSkus(
     tx,
     items.map((item) => item.skuId)
@@ -45,8 +53,8 @@ export async function quoteCartInTransaction(
   );
   const now = deps.runtime.now();
   assertQuoteCart(cart, input.cartVersion, input.expectedSource, now);
-  assertReservations(cartId, items, reservations, now, false);
-  const price = priceItems(items, products, cart.source, facts, false);
+  if (!settlement) assertReservations(cartId, items, reservations, now, false);
+  const price = priceItems(items, products, cart.source, facts, false, settlement);
   const expiresAt = quoteExpiry(cart.expiresAt!, now);
   const quoteId = deps.runtime.id();
   await deps.quotes.insert(tx, {

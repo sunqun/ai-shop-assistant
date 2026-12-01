@@ -5,12 +5,25 @@ import { NextResponse } from "next/server";
 import { CartServiceError, QuoteServiceError, OrderServiceError } from "@/lib/domain/commerce/errors";
 import { ShoppingTaskError } from "@/lib/domain/shopping-tasks/errors";
 import { ProductPageError } from "@/lib/application/catalog/list-products";
+import { FlashSaleError } from "@/lib/domain/flash-sale/rules";
 export function errorResponse(status: number, code: string, message: string) {
   const requestId = currentRequestId();
   return NextResponse.json({code, message, requestId}, {status, headers:{"x-request-id":requestId}});
 }
+export function flashSaleFailure(error: unknown): Response {
+  if (error instanceof AppError) {
+    const status = error.code === "UNAUTHENTICATED" ? 401 :
+      ["FLASH_SALE_UNAVAILABLE", "PRICING_CATALOG_UNAVAILABLE", "CART_SESSION_UNAVAILABLE"].includes(error.code) ? 503 :
+      ["AUTHORIZATION_REQUIRED", "FORBIDDEN"].includes(error.code) ? 403 :
+      ["FLASH_SALE_NOT_FOUND", "PRODUCT_NOT_FOUND"].includes(error.code) ? 404 : 409;
+    return errorResponse(status, error.code, error.message);
+  }
+  console.error("flash sale request failed", { type: error instanceof Error ? error.name : "unknown" });
+  return errorResponse(503, "FLASH_SALE_UNAVAILABLE", "抢购预约服务暂时无法使用，请查询原预约，勿重复购买。");
+}
 const taskStatuses: Record<string, number> = {"TASK_NOT_FOUND":404,"REVIEW_PRODUCT_REQUIRED":400,"PRODUCT_NOT_FOUND":404,"AUTHORIZATION_REQUIRED":403};
 export function shoppingTaskFailure(error: unknown): Response {
+  if (error instanceof FlashSaleError) return flashSaleFailure(error);
   if (error instanceof ShoppingTaskError) return errorResponse(taskStatuses[error.code] ?? 409, error.code, error.message);
   console.error("shopping task request failed", { type: error instanceof Error ? error.name : "unknown" });
   return errorResponse(503, "SHOPPING_TASK_UNAVAILABLE", "购物任务暂时无法处理，请稍后重试查询当前任务。");
@@ -89,6 +102,7 @@ export function sessionFailure(error: unknown) {
   }
 
 export function orderSubmissionFailure(error: unknown) {
+    if (error instanceof AppError && error.code.startsWith("FLASH_SALE_")) return flashSaleFailure(error);
     if (error instanceof OrderServiceError) {
       const conflicts = [
         "CART_CHANGED",
@@ -136,6 +150,7 @@ export function orderSubmissionFailure(error: unknown) {
   }
 
 export function quoteFailure(error: unknown) {
+    if (error instanceof AppError && error.code.startsWith("FLASH_SALE_")) return flashSaleFailure(error);
     if (error instanceof QuoteServiceError) {
       const status = error.code === "CART_NOT_FOUND" ? 404 : ["CART_CHANGED", "CART_RESERVATION_EXPIRED", "OUT_OF_STOCK"].includes(error.code) ? 409 : error.code === "PRICING_CATALOG_UNAVAILABLE" ? 503 : 400;
       return errorResponse(status, error.code, ({ CART_NOT_FOUND: "购物车不存在或已失效。", CART_CHANGED: "购物车内容已变化，请重新校验库存并报价。", CART_RESERVATION_EXPIRED: "库存锁定已过期，请重新校验库存。", OUT_OF_STOCK: "购物车中没有可报价的有货商品。", INVALID_CART_TOKEN: "购物车会话已失效，请刷新后重试。" } as Record<string, string>)[error.code] ?? "报价请求无效。");
@@ -145,6 +160,7 @@ export function quoteFailure(error: unknown) {
   }
 
 export function cartMutationFailure(error: unknown) {
+    if (error instanceof AppError && error.code.startsWith("FLASH_SALE_")) return flashSaleFailure(error);
     if (error instanceof CartServiceError) {
       const messages: Record<string, string> = {
         INVALID_CART_TOKEN: "购物车会话已失效，请刷新后重试。",
@@ -260,6 +276,7 @@ export function aiCommerceFailure(error: unknown, kind: "cart" | "quote" | "orde
   const code = error instanceof AppError ? error.code : "COMMERCE_SERVICE_UNAVAILABLE";
   const messages: Record<string, string> = {
     TASK_CONFIRM_REQUIRED: "请通过当前购物任务确认订单。",
+    FLASH_SALE_RESERVATION_REQUIRED: "福袋调试期间仅支持在 AI 助手中预约抢购。",
     UNAUTHENTICATED: "请先登录后再提交订单。",
     AUTHORIZATION_REQUIRED: "请先完成 AI 自助下单授权。",
     CART_SOURCE_MISMATCH: "购物车来源无效。",

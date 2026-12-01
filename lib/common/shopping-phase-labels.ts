@@ -1,4 +1,5 @@
 export const SHOPPING_PHASE_LABELS = {
+  flash_sale: "福袋预约，请查看预约卡片",
   queued: "准备开始购物流程",
   searching: "正在搜索商品",
   selecting: "正在选择有库存的商品",

@@ -1,0 +1,9 @@
+.list { display: grid; gap: 12px; }
+.card { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--border, #deded9); border-radius: 16px; background: var(--surface, #fff); overflow-wrap: anywhere; }
+.card > span, .card > small { font-size: 13px; }
+.card p { margin: 0; font-size: 14px; }
+.countdown { font-size: 20px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 13px; }
+.actions button, .error button { padding: 7px 12px; border: 1px solid #bbb; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.actions button:disabled { cursor: wait; opacity: .6; }
+.error { padding: 12px; color: #a33025; font-size: 13px; }
