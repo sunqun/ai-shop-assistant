@@ -50,9 +50,9 @@ export function createAssistantMessageUseCase(dependencies: AssistantMessageDepe
         state
       );
       const { routing } = resolution;
-3      const action = routing.action;
+      const action = routing.action;
 
-ni      // 以下按动作分发；交易类只有「规则层 + 精确命令」才真正执行，模型建议不构成执行授权。
+      // 以下按动作分发；交易类只有「规则层 + 精确命令」才真正执行，模型建议不构成执行授权。
       // 1) 评论分析（只读）
       if (action === "analyze_reviews" && routing.confidence >= 0.8)
         return actions.reviews(routing);
