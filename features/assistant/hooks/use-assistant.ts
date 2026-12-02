@@ -311,6 +311,7 @@ export function useAssistant() {
   // 清空会话与本地缓存的任务。
   function reset() {
     if (busy) return;
+    flashSale.clearFinished();
     setMessages(INITIAL);
     setTask(null);
     taskRef.current = null;

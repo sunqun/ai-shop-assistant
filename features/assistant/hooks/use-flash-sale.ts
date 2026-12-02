@@ -13,9 +13,11 @@ export function useFlashSale(userid: string | undefined) {
   const [canceling, setCanceling] = useState<string | null>(null);
   const [clockOffset, setClockOffset] = useState(0);
   const fetching = useRef<string | null>(null);
+  const dismissed = useRef(new Set<string>());
   const accept = useCallback((row: FlashSaleReservation) => {
     const currentOwner = owner.current;
     if (!currentOwner) return;
+    if (dismissed.current.has(row.reservationId)) return;
     setClockOffset(Date.parse(row.serverTime) - Date.now());
     setState((previous) => {
       const current = previous.userid === currentOwner ? previous.rows : [];
@@ -38,6 +40,7 @@ export function useFlashSale(userid: string | undefined) {
   }, [userid, accept]);
 
   useEffect(() => {
+    dismissed.current.clear();
     setState({ userid, rows: [] });
     setError("");
     setCanceling(null);
@@ -69,5 +72,12 @@ export function useFlashSale(userid: string | undefined) {
     setCanceling(null);
   }
 
-  return { reservations, error, canceling, clockOffset, accept, refresh, cancel };
+  function clearFinished() {
+    for (const row of reservations) {
+      if (!["scheduled", "processing"].includes(row.status)) dismissed.current.add(row.reservationId);
+    }
+    setState((previous) => ({ ...previous, rows: previous.rows.filter((row) => !dismissed.current.has(row.reservationId)) }));
+  }
+
+  return { reservations, error, canceling, clockOffset, accept, refresh, cancel, clearFinished };
 }

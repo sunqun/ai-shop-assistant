@@ -16,7 +16,7 @@ if (endpoint.protocol !== "https:" && !["localhost", "127.0.0.1", "[::1]"].inclu
 }
 const controller = new AbortController();
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => controller.abort());
-console.log("Flash sale worker started.");
+console.log(`Flash sale worker started. Connecting to ${endpoint.origin}`);
 while (!controller.signal.aborted) {
   let delay = 250;
   try {
@@ -30,7 +30,13 @@ while (!controller.signal.aborted) {
     if (result.claimed === 8) delay = 0;
   } catch (error) {
     if (controller.signal.aborted) break;
-    console.error(error instanceof Error ? error.message : "Worker request failed");
+    const cause = error instanceof Error ? error.cause : undefined;
+    const codes = cause && typeof cause === "object"
+      ? [cause.code, ...(Array.isArray(cause.errors) ? cause.errors.map((item) => item.code) : [])]
+        .filter((code) => typeof code === "string" && /^[A-Z0-9_]+$/.test(code))
+      : [];
+    console.error(`${error instanceof Error ? error.message : "Worker request failed"}${codes.length ? ` (${[...new Set(codes)].join(", ")})` : ""}`);
+    if (codes.includes("ECONNREFUSED")) console.error(`Cannot connect to ${endpoint.origin}. Check the web server port and FLASH_SALE_WORKER_ORIGIN.`);
     delay = 1000;
   }
   await setTimeout(delay, undefined, { signal: controller.signal }).catch(() => {});
