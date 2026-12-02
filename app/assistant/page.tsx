@@ -55,7 +55,7 @@ export default function AssistantTestPage() {
           {messages.length === 1 && !busy ? (
             <div className="agent-test__suggestions">
               <span>试试这样问</span>
-              {["推荐一款咖啡", "找一个价格合适的蓝牙耳机"].map((item) => (
+              {["预约福袋", "推荐一款咖啡", "找一个价格合适的蓝牙耳机"].map((item) => (
                 <button key={item} type="button" onClick={() => void send(item)}>
                   {item}
                 </button>
