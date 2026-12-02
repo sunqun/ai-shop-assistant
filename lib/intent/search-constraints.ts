@@ -1,3 +1,4 @@
+/** 搜索约束的规范化与证据校验：normalizeSearchConstraints / validateConstraintEvidence / findNumericConstraintConflict。 */
 import type { NumericSpecConstraint, ProductSearchIntent } from "@/lib/domain/catalog/types";
 import { normalizeIdentifier, normalizeWhitespace } from "@/lib/common/text";
 import {

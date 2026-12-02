@@ -37,13 +37,16 @@ export async function parseModelIntent(
     if (!["new_search", "refine_search"].includes(output.decision.action))
       return { intent: emptyIntent(), decision: output.decision };
     return {
-      intent: validatePurchaseQuantity(validateConstraintEvidence(output.intent, query, {
-        inheritedConstraints:
-          output.decision.action === "new_search"
-            ? []
-            : context?.dialogue?.intent.numericConstraints,
-        pendingSlot: context?.dialogue?.pendingSlot,
-      }), query),
+      intent: validatePurchaseQuantity(
+        validateConstraintEvidence(output.intent, query, {
+          inheritedConstraints:
+            output.decision.action === "new_search"
+              ? []
+              : context?.dialogue?.intent.numericConstraints,
+          pendingSlot: context?.dialogue?.pendingSlot,
+        }),
+        query
+      ),
       edits: validateIntentEdits(output.edits, query),
       decision: output.decision,
     };

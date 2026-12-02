@@ -5,6 +5,8 @@ import { catalogUseCases } from "./catalog";
 import { shoppingTaskUseCases } from "./shopping-task";
 import { reviewAnalysisUseCase } from "./reviews";
 export const assistantMessageUseCase = createAssistantMessageUseCase({
-  tasks: shoppingTaskUseCases, reviews: reviewAnalysisUseCase,
-  resolveIntent: (query, history, context) => resolveAssistantIntent(query, history, context, { catalog: catalogUseCases }),
+  tasks: shoppingTaskUseCases,
+  reviews: reviewAnalysisUseCase,
+  resolveIntent: (query, history, context) =>
+    resolveAssistantIntent(query, history, context, { catalog: catalogUseCases }),
 });

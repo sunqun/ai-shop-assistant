@@ -1,3 +1,4 @@
+/** 意图解析的模型工具定义与结构化 schema：把 LLM 输出收敛为 IntentToolOutput，供 ./model-parser.ts 调用。 */
 import { z } from "zod";
 import type { ProductSearchIntent } from "@/lib/domain/catalog/types";
 import type { Tool } from "@/lib/llm/type";

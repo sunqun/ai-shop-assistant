@@ -1,3 +1,4 @@
+/** 意图基础工具：空意图 emptyIntent、历史合并 mergeIntent、摘要 makeIntentSummary，供路由与上层组装使用。 */
 import type { ProductSearchIntent } from "@/lib/domain/catalog/types";
 import { normalizeSearchConstraints } from "./search-constraints";
 import { applyIntentEdits, removeRevokedEchoes } from "./intent-edits";

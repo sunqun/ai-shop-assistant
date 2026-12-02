@@ -1,3 +1,16 @@
+/**
+ * 意图识别统一入口（唯一对外出口，经 ./index.ts 导出）。
+ *
+ * 分层解析链，确定性从高到低、命中即短路返回：
+ *   1. 精确命令规则       → ./commands.ts 的 matchExactCommand（词表）+ ./rules.ts 的 routeExactCommand
+ *   2. 可信上下文规则     → ./context.ts 的 resolveSearchContext（补数字槽位、再便宜一点）
+ *   3. 商品名/别名唯一匹配 → ./rules.ts 的 routeExactCatalogSubject（依赖 catalog 端口）
+ *   4. 模型结构化解析兜底 → ./model-parser.ts 的 parseModelIntent
+ *        ├─ 工具 schema    → ./model-schema.ts 的 intentTool
+ *        ├─ 系统提示词     → ./prompt.ts 的 buildIntentSystemPrompt
+ *        └─ 输出校验       → ./search-constraints.ts / ./purchase-quantity.ts / ./intent-edits.ts
+ *   5. 统一后处理          → 本文件 guardSearchConstraints + ./intent-utils.ts 的 mergeIntent
+ */
 import { isSearchResolution } from "@/lib/domain/assistant/intent-rules";
 export { isSearchResolution } from "@/lib/domain/assistant/intent-rules";
 import { routeExactCatalogSubject, routeExactCommand } from "./rules";

@@ -1,3 +1,4 @@
+/** 精确命令与商品搜索前缀的词表维护；供 ./rules.ts 的 routeExactCommand / routeExactCatalogSubject 使用。 */
 import type { DialogueAction, IntentRouting } from "./type";
 
 type ExactCommand = { action: DialogueAction; reviewMode?: IntentRouting["reviewMode"] };
