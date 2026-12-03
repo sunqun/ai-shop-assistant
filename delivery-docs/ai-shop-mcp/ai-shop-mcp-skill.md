@@ -1,17 +1,21 @@
 ---
 name: shop-shopping
-description: 当用户表达购物/购买/下单意图（如「我要买一个蓝牙耳机」「帮我下单」「给我买X」）时，通过 ai-shop-mcp 提供的 shop_* 工具完成「OAuth 授权 → 搜索 → 加购 → 报价 → 下单」闭环。不用于修改业务代码或本地开发调试。
+description: 当用户表达购物/购买/下单意图（如「我要买一个蓝牙耳机」「帮我下单」「给我买X」）时，通过 ai-shop 提供的 shop_* 工具完成「OAuth 授权 → 搜索 → 加购 → 报价 → 下单」闭环。不用于修改业务代码或本地开发调试。
 ---
 
 # AI 商城交互式购物（通过 MCP）
 
-通过已连接的 ai-shop-mcp（SSE）调用 `shop_*` 工具，完成一次真实购物。
+通过已连接的 ai-shop（SSE）调用 `shop_*` 工具，完成一次真实购物。
 
 ## 前置条件
 
-- 已连接 ai-shop-mcp 的 SSE 端点（本地 `http://localhost:8079/sse`，或 Railway 部署后的 `https://<服务域名>/sse`）。
+- 已连接 ai-shop-mcp 的 SSE 端点：
+  - 本地：`http://localhost:8079/sse`
+  - 线上：`https://ai-shop-mcp-production.up.railway.app/sse`
 - MCP 服务端已配置 OAuth client（`SHOP_CLIENT_ID` / `SHOP_CLIENT_SECRET` / `SHOP_REDIRECT_URI`）。
-- 商城地址由 MCP 服务端的 `SHOP_BASE_URL` 决定，需已运行且可访问。
+- 商城地址由 `SHOP_BASE_URL` 决定：
+  - 本地：`http://localhost:3000`
+  - 线上：`https://ai-shop-assistant-production-c8ca90ba.up.railway.app`
 
 ## OAuth 授权（未授权或权限不足时）
 

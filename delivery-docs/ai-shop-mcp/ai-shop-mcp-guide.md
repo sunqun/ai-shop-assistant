@@ -15,11 +15,11 @@
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `SHOP_BASE_URL` | 商城地址 | `http://localhost:3000` |
+| `SHOP_BASE_URL` | 商城地址 | `https://ai-shop-assistant-production-c8ca90ba.up.railway.app/` |
 | `SHOP_CLIENT_ID` | OAuth 实例 `client_id`（必填，缺失启动报错） | - |
 | `SHOP_CLIENT_SECRET` | OAuth 实例 `client_secret`（必填，缺失启动报错） | - |
-| `SHOP_REDIRECT_URI` | 授权回调地址 | `http://localhost:8079/oauth/callback` |
-| `PORT` | MCP 服务端口 | `8079` |
+| `SHOP_REDIRECT_URI` | 授权回调地址 | `https://ai-shop-mcp-production.up.railway.app/oauth/callback` |
+| `PORT` | MCP 本地服务端口 | `8079` |
 
 授权 scope 固定为 `catalog:read reviews:read cart:write order:create payment_link:create`。
 
@@ -70,7 +70,7 @@ MCP 是 SSE 类型，配置使用 `url`（不是 stdio 的 `command`/`args`）�
 }
 ```
 
-在 Trae 的 MCP 设置入口粘贴/添加该配置，指向 8079 端口的 `/sse`。线上部署使用 `https://<服务域名>/sse`。
+在 Trae 的 MCP 设置入口粘贴/添加该配置，指向 8079 端口的 `/sse`。线上部署使用 `https://ai-shop-mcp-production.up.railway.app/sse`。
 
 ## 6. OAuth 授权
 

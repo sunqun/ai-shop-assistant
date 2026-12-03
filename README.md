@@ -40,7 +40,6 @@
 ## 其他文档导航
 
 - 初始需求与设计：[`docs/v0.1.0/`](docs/v0.1.0/)（需求分析、前后端技术设计、模块拆分）
-- 当前实现方案：[`docs/v0.1-current/`](docs/v0.1-current/)（需求功能清单、前端/后端技术文档）
 - 需求调整与疑问：[`delivery-docs/DECISION.md`](delivery-docs/DECISION.md)
 - AI协调记录：[`delivery-docs/AI_NOTES.md`](delivery-docs/AI_NOTES.md)
 - 意图识别测试案例：[`delivery-docs/INTENT_TEST.md`](delivery-docs/INTENT_TEST.md)
